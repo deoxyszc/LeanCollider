@@ -7,6 +7,7 @@ from src.application.symbolic.cut_synthesizer import CutSynthesizer
 from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
 from src.application.symbolic.indexer import MathlibIndexer
+from src.application.symbolic.main_theorem_miner import MainTheoremMiner
 from src.application.symbolic.roundtrip_miner import RoundTripMiner
 
 DEFAULT_MATHLIB = Path("data/mathlib4")
@@ -18,6 +19,8 @@ DEFAULT_PAPERLIB = Path("data/formal-papers")
 DEFAULT_CONJECTURES = Path("data/formal-conjectures")
 DEFAULT_FRONTIER_DB = Path("data/frontier_index.db")
 DEFAULT_FRONTIER_OUT = Path("data/frontier_matches.jsonl")
+DEFAULT_MAIN_DB = Path("data/main_theorems.db")
+DEFAULT_MAIN_OUT = Path("data/main_collisions.jsonl")
 
 
 def cmd_index(args: argparse.Namespace) -> None:
@@ -135,6 +138,40 @@ def cmd_frontier_match(args: argparse.Namespace) -> None:
         print(f"       {m.paper_sig[:180]}\n")
 
 
+def cmd_main_index(args: argparse.Namespace) -> None:
+    miner = MainTheoremMiner(Path(args.paperlib), Path(args.db))
+    stats = miner.build_index()
+    print("Purified PaperLib top-level main theorems into SQLite:")
+    for k, v in stats.items():
+        if isinstance(v, int):
+            print(f"  {k}: {v:,}")
+        else:
+            print(f"  {k}: {v}%")
+
+
+def cmd_main_collide(args: argparse.Namespace) -> None:
+    miner = MainTheoremMiner(Path(args.paperlib), Path(args.db))
+    items = miner.collide(
+        min_shared=args.min_shared,
+        max_concept_df=args.max_df,
+        limit=args.limit,
+        complementary_only=not args.all_roles,
+    )
+    out_path = Path(args.out)
+    miner.save_jsonl(items, out_path)
+    print(f"Found {len(items)} cross-domain Main-Theorem collisions -> {out_path}\n")
+
+    for idx, c in enumerate(items[: args.show], 1):
+        print(
+            f"[{idx:02d}] Score={c.score} | {c.dom_a} × {c.dom_b} "
+            f"| Pattern: {c.role_pair} | Shared: {c.shared_concepts}"
+        )
+        print(f"     A ({c.file_a} :: {c.name_a})")
+        print(f"       {c.sig_a[:170]}")
+        print(f"     B ({c.file_b} :: {c.name_b})")
+        print(f"       {c.sig_b[:170]}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Symbolic Cross-Domain Cut Synthesizer for Mathlib")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -193,6 +230,22 @@ def main() -> None:
     p_fm.add_argument("--limit", type=int, default=30)
     p_fm.add_argument("--show", type=int, default=12)
     p_fm.set_defaults(func=cmd_frontier_match)
+
+    p_mi = sub.add_parser("main-index", help="Purify top-level main theorems from PaperLib (Stage 1)")
+    p_mi.add_argument("--paperlib", default=str(DEFAULT_PAPERLIB))
+    p_mi.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_mi.set_defaults(func=cmd_main_index)
+
+    p_mc = sub.add_parser("main-collide", help="Collide cross-domain main theorems by complementary roles (Stage 2)")
+    p_mc.add_argument("--paperlib", default=str(DEFAULT_PAPERLIB))
+    p_mc.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_mc.add_argument("--out", default=str(DEFAULT_MAIN_OUT))
+    p_mc.add_argument("--min-shared", type=int, default=2)
+    p_mc.add_argument("--max-df", type=int, default=80)
+    p_mc.add_argument("--limit", type=int, default=30)
+    p_mc.add_argument("--show", type=int, default=10)
+    p_mc.add_argument("--all-roles", action="store_true", help="Include non-complementary role pairs")
+    p_mc.set_defaults(func=cmd_main_collide)
 
     args = parser.parse_args()
     args.func(args)
