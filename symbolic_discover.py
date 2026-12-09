@@ -1,0 +1,153 @@
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from src.application.symbolic.cut_synthesizer import CutSynthesizer
+from src.application.symbolic.gap_miner import NearMissGapMiner
+from src.application.symbolic.indexer import MathlibIndexer
+from src.application.symbolic.roundtrip_miner import RoundTripMiner
+
+DEFAULT_MATHLIB = Path("data/mathlib4")
+DEFAULT_DB = Path("data/mathlib_index.db")
+DEFAULT_OUT = Path("data/symbolic_cuts.jsonl")
+DEFAULT_GAPS_OUT = Path("data/nearmiss_gaps.jsonl")
+DEFAULT_RT_OUT = Path("data/roundtrip_cuts.jsonl")
+
+
+def cmd_index(args: argparse.Namespace) -> None:
+    indexer = MathlibIndexer(Path(args.mathlib), Path(args.db))
+    stats = indexer.build()
+    print("Indexed Mathlib into SQLite:")
+    for k, v in stats.items():
+        print(f"  {k}: {v:,}")
+
+
+def cmd_bridges(args: argparse.Namespace) -> None:
+    synth = CutSynthesizer(Path(args.db))
+    bridges = synth.find_bridge_concepts(min_domains=args.min_domains)
+    print(f"Found {len(bridges)} cross-domain bridge predicates (showing top {args.limit}):\n")
+    for b in bridges[: args.limit]:
+        print(
+            f"  - {b['bridge']:<28} | prod={b['prod_count']:>4} ({len(b['prod_domains']):>2} doms) "
+            f"| cons={b['cons_count']:>4} ({len(b['cons_domains']):>2} doms)"
+        )
+        print(f"      P: {', '.join(b['prod_domains'][:6])}")
+        print(f"      C: {', '.join(b['cons_domains'][:6])}")
+
+
+def cmd_synthesize(args: argparse.Namespace) -> None:
+    synth = CutSynthesizer(Path(args.db))
+    bridges = args.bridge if args.bridge else None
+    candidates = synth.synthesize(
+        max_direct_links=args.max_links,
+        max_candidates=args.limit,
+        per_bridge_limit=args.per_bridge,
+        target_bridges=bridges,
+    )
+    out_path = Path(args.out)
+    synth.save_jsonl(candidates, out_path)
+    print(f"Synthesized {len(candidates)} cross-domain 2-hop cut candidates -> {out_path}\n")
+
+    for idx, c in enumerate(candidates[: args.show], 1):
+        print(
+            f"[{idx:02d}] Score={c.score} | {c.domain_a}  --({c.bridge_head})-->  {c.domain_b} "
+            f"| direct_links={c.direct_domain_links} | compress={c.compression_ratio}x"
+        )
+        print(f"     T1 ({c.t1_module} :: {c.t1_name})")
+        print(f"        P1: {c.t1_premises}  ==>  M: {c.t1_conclusion}")
+        print(f"     T2 ({c.t2_module} :: {c.t2_name})")
+        print(f"        M: {c.t2_matched_premise}  &  P2: {c.t2_other_premises}  ==>  C: {c.t2_conclusion}")
+        print(f"     CUT (eliminated `{c.bridge_head}`):")
+        print(f"        {c.cut_premises}  ==>  {c.cut_conclusion}\n")
+
+
+def cmd_gaps(args: argparse.Namespace) -> None:
+    miner = NearMissGapMiner(Path(args.mathlib), Path(args.db))
+    gaps = miner.mine(
+        max_direct_links=args.max_links,
+        min_unlocked=args.min_unlocked,
+        max_results=args.limit,
+    )
+    out_path = Path(args.out)
+    miner.save_jsonl(gaps, out_path)
+    print(f"Mined {len(gaps)} high-leverage Near-Miss adapter gaps -> {out_path}\n")
+
+    for idx, g in enumerate(gaps[: args.show], 1):
+        print(
+            f"[{idx:02d}] Score={g.score} | {g.obj_name} ({g.obj_domain})  ==>  {g.target_domain} "
+            f"| direct_links={g.direct_domain_links} | unlocks={g.unlocked_count} thms"
+        )
+        print(f"     Has    : {g.existing_classes}")
+        print(f"     Shared : {g.shared_classes}  |  MISSING 1: [{g.missing_class}]")
+        for s in g.sample_theorems[:2]:
+            print(f"       -> {s['name']} ({s['module']}): {s['conclusion']}")
+        print()
+
+
+def cmd_roundtrip(args: argparse.Namespace) -> None:
+    miner = RoundTripMiner(Path(args.db))
+    items = miner.mine(max_results=args.limit)
+    out_path = Path(args.out)
+    miner.save_jsonl(items, out_path)
+    print(f"Mined {len(items)} Elementary->Machinery->Elementary round-trip cuts -> {out_path}\n")
+
+    for idx, it in enumerate(items[: args.show], 1):
+        print(
+            f"[{idx:02d}] Score={it.score} | {it.domain_a}  --({it.hidden_machinery})-->  {it.domain_b}"
+        )
+        print(f"     T1 ({it.t1_module} :: {it.t1_name})")
+        print(f"        {it.t1_premises}  ==>  {it.t1_middle}")
+        print(f"     T2 ({it.t2_module} :: {it.t2_name})")
+        print(f"        [{it.hidden_machinery}] & {it.t2_other_premises}  ==>  {it.t2_conclusion}")
+        print(f"     ELEMENTARY CUT:  {it.elementary_premises}  ==>  {it.elementary_conclusion}\n")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Symbolic Cross-Domain Cut Synthesizer for Mathlib")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_idx = sub.add_parser("index", help="Index Mathlib .lean files into SQLite")
+    p_idx.add_argument("--mathlib", default=str(DEFAULT_MATHLIB))
+    p_idx.add_argument("--db", default=str(DEFAULT_DB))
+    p_idx.set_defaults(func=cmd_index)
+
+    p_br = sub.add_parser("bridges", help="List top cross-domain bridge predicates")
+    p_br.add_argument("--db", default=str(DEFAULT_DB))
+    p_br.add_argument("--min-domains", type=int, default=3)
+    p_br.add_argument("--limit", type=int, default=20)
+    p_br.set_defaults(func=cmd_bridges)
+
+    p_syn = sub.add_parser("synthesize", help="Run 2-hop cross-domain cut elimination")
+    p_syn.add_argument("--db", default=str(DEFAULT_DB))
+    p_syn.add_argument("--out", default=str(DEFAULT_OUT))
+    p_syn.add_argument("--max-links", type=int, default=2, help="Max direct import links between domains")
+    p_syn.add_argument("--limit", type=int, default=40)
+    p_syn.add_argument("--per-bridge", type=int, default=3)
+    p_syn.add_argument("--show", type=int, default=12)
+    p_syn.add_argument("--bridge", action="append", help="Specific bridge predicate(s) to target")
+    p_syn.set_defaults(func=cmd_synthesize)
+
+    p_gap = sub.add_parser("gaps", help="Mine high-leverage Near-Miss adapter gaps (missing 1 typeclass)")
+    p_gap.add_argument("--mathlib", default=str(DEFAULT_MATHLIB))
+    p_gap.add_argument("--db", default=str(DEFAULT_DB))
+    p_gap.add_argument("--out", default=str(DEFAULT_GAPS_OUT))
+    p_gap.add_argument("--max-links", type=int, default=1, help="Max direct import links between domains")
+    p_gap.add_argument("--min-unlocked", type=int, default=3, help="Min theorems unlocked by bridging gap")
+    p_gap.add_argument("--limit", type=int, default=30)
+    p_gap.add_argument("--show", type=int, default=12)
+    p_gap.set_defaults(func=cmd_gaps)
+
+    p_rt = sub.add_parser("roundtrip", help="Mine Elementary -> High-Machinery -> Elementary cuts")
+    p_rt.add_argument("--db", default=str(DEFAULT_DB))
+    p_rt.add_argument("--out", default=str(DEFAULT_RT_OUT))
+    p_rt.add_argument("--limit", type=int, default=30)
+    p_rt.add_argument("--show", type=int, default=12)
+    p_rt.set_defaults(func=cmd_roundtrip)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
