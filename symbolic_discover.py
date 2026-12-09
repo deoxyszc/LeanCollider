@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.application.symbolic.cut_synthesizer import CutSynthesizer
+from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
 from src.application.symbolic.indexer import MathlibIndexer
 from src.application.symbolic.roundtrip_miner import RoundTripMiner
@@ -13,6 +14,10 @@ DEFAULT_DB = Path("data/mathlib_index.db")
 DEFAULT_OUT = Path("data/symbolic_cuts.jsonl")
 DEFAULT_GAPS_OUT = Path("data/nearmiss_gaps.jsonl")
 DEFAULT_RT_OUT = Path("data/roundtrip_cuts.jsonl")
+DEFAULT_PAPERLIB = Path("data/formal-papers")
+DEFAULT_CONJECTURES = Path("data/formal-conjectures")
+DEFAULT_FRONTIER_DB = Path("data/frontier_index.db")
+DEFAULT_FRONTIER_OUT = Path("data/frontier_matches.jsonl")
 
 
 def cmd_index(args: argparse.Namespace) -> None:
@@ -103,6 +108,33 @@ def cmd_roundtrip(args: argparse.Namespace) -> None:
         print(f"     ELEMENTARY CUT:  {it.elementary_premises}  ==>  {it.elementary_conclusion}\n")
 
 
+def cmd_frontier_index(args: argparse.Namespace) -> None:
+    miner = FrontierMiner(Path(args.paperlib), Path(args.conjectures), Path(args.db))
+    stats = miner.build_index()
+    print("Indexed DeepMind PaperLib + FormalConjectures into SQLite:")
+    for k, v in stats.items():
+        print(f"  {k}: {v:,}")
+
+
+def cmd_frontier_match(args: argparse.Namespace) -> None:
+    miner = FrontierMiner(Path(args.paperlib), Path(args.conjectures), Path(args.db))
+    items = miner.match_conjectures(
+        min_shared=args.min_shared,
+        max_concept_df=args.max_df,
+        limit=args.limit,
+    )
+    out_path = Path(args.out)
+    miner.save_jsonl(items, out_path)
+    print(f"Found {len(items)} PaperLib <-> Open Conjecture rare-concept bridges -> {out_path}\n")
+
+    for idx, m in enumerate(items[: args.show], 1):
+        print(f"[{idx:02d}] IDF-Score={m.score} | Shared rare concepts: {m.shared_concepts}")
+        print(f"     OPEN CONJECTURE ({m.conj_file} :: {m.conj_name})")
+        print(f"       {m.conj_sig[:180]}")
+        print(f"     PAPERLIB [{m.paper_domain}] ({m.paper_file} :: {m.paper_thm_name})")
+        print(f"       {m.paper_sig[:180]}\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Symbolic Cross-Domain Cut Synthesizer for Mathlib")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -144,6 +176,23 @@ def main() -> None:
     p_rt.add_argument("--limit", type=int, default=30)
     p_rt.add_argument("--show", type=int, default=12)
     p_rt.set_defaults(func=cmd_roundtrip)
+
+    p_fi = sub.add_parser("frontier-index", help="Index DeepMind PaperLib + FormalConjectures")
+    p_fi.add_argument("--paperlib", default=str(DEFAULT_PAPERLIB))
+    p_fi.add_argument("--conjectures", default=str(DEFAULT_CONJECTURES))
+    p_fi.add_argument("--db", default=str(DEFAULT_FRONTIER_DB))
+    p_fi.set_defaults(func=cmd_frontier_index)
+
+    p_fm = sub.add_parser("frontier-match", help="Match PaperLib theorems against open conjectures")
+    p_fm.add_argument("--paperlib", default=str(DEFAULT_PAPERLIB))
+    p_fm.add_argument("--conjectures", default=str(DEFAULT_CONJECTURES))
+    p_fm.add_argument("--db", default=str(DEFAULT_FRONTIER_DB))
+    p_fm.add_argument("--out", default=str(DEFAULT_FRONTIER_OUT))
+    p_fm.add_argument("--min-shared", type=int, default=2)
+    p_fm.add_argument("--max-df", type=int, default=300)
+    p_fm.add_argument("--limit", type=int, default=30)
+    p_fm.add_argument("--show", type=int, default=12)
+    p_fm.set_defaults(func=cmd_frontier_match)
 
     args = parser.parse_args()
     args.func(args)
