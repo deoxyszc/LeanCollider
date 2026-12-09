@@ -8,6 +8,7 @@ from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
 from src.application.symbolic.indexer import MathlibIndexer
 from src.application.symbolic.main_theorem_miner import MainTheoremMiner
+from src.application.symbolic.novelty_checker import NoveltyChecker
 from src.application.symbolic.roundtrip_miner import RoundTripMiner
 
 DEFAULT_MATHLIB = Path("data/mathlib4")
@@ -172,6 +173,26 @@ def cmd_main_collide(args: argparse.Namespace) -> None:
         print(f"       {c.sig_b[:170]}\n")
 
 
+def cmd_check_novelty(args: argparse.Namespace) -> None:
+    checker = NoveltyChecker()
+    report = checker.check(
+        args.term,
+        max_results=args.max_results,
+        use_cache=not args.no_cache,
+        openalex_only=args.openalex_only,
+    )
+    print(f"Query     : {'  AND  '.join(f'({t})' for t in report.query_terms)}")
+    print(f"arXiv hits: {report.arxiv_total}  |  OpenAlex hits: {report.openalex_total}")
+    print(f"Signal    : {report.signal}\n")
+    for idx, h in enumerate(report.top_hits, 1):
+        cite_str = f" | cites={h.citations}" if h.citations is not None else ""
+        print(f"  [{idx:02d}] ({h.source}, {h.year}{cite_str}) {h.title}")
+        print(f"       {h.url}")
+        if h.abstract_snippet:
+            print(f"       {h.abstract_snippet}...")
+        print()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Symbolic Cross-Domain Cut Synthesizer for Mathlib")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -246,6 +267,18 @@ def main() -> None:
     p_mc.add_argument("--show", type=int, default=10)
     p_mc.add_argument("--all-roles", action="store_true", help="Include non-complementary role pairs")
     p_mc.set_defaults(func=cmd_main_collide)
+
+    p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
+    p_nv.add_argument(
+        "--term",
+        action="append",
+        required=True,
+        help="Concept group (comma-separated synonyms, repeat --term for AND)",
+    )
+    p_nv.add_argument("--max-results", type=int, default=4)
+    p_nv.add_argument("--no-cache", action="store_true")
+    p_nv.add_argument("--openalex-only", action="store_true", help="Query OpenAlex only (avoids arXiv 429 rate limits)")
+    p_nv.set_defaults(func=cmd_check_novelty)
 
     args = parser.parse_args()
     args.func(args)
