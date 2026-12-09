@@ -1,4 +1,5 @@
 import os
+import shutil
 from pathlib import Path
 
 REPL_ROOT = Path("repl")
@@ -8,5 +9,5 @@ DATA_ROOT = Path("data").absolute()
 DEFAULT_OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 DEFAULT_LEAN_BIN = os.getenv(
     "LEAN_BIN",
-    "/Users/zhaoc/Documents/Codex/2026-11-25/cha/work/lean-toolchain/lean-4.33.1-darwin_aarch64/bin/lean",
+    shutil.which("lean") or str(Path.home() / ".elan" / "bin" / "lean"),
 )
