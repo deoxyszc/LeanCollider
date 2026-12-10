@@ -2,8 +2,8 @@ name: Build & Publish Graph Index
 
 on:
   schedule:
-    # Weekly on Sunday 02:00 UTC
-    - cron: "0 2 * * 0"
+    # Daily at 02:00 UTC (10:00 CST)
+    - cron: "0 2 * * *"
   workflow_dispatch:
 
 permissions:
