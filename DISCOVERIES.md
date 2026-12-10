@@ -14,6 +14,7 @@
 | :--- | :---: | :--- | :--- |
 | [DEMO-001](#demo-001) | `DEMO` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
 | [D-001](#d-001) | `Tier B` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
+| [D-002](#d-002) | `Tier B` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
 
 ---
 
@@ -38,3 +39,14 @@
 - **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，公理 `[propext, Classical.choice, Quot.sound]`；核验 `verify-result-118e641bb9`（含带环肯定例、三角形否定例、5 顶点 6 边蝴蝶结图尖锐性反例）
 - **文献查重**：OpenAlex 共现查重 **0 命中**（`HIGH_NOVELTY_SIGNAL`；查询组：`pseudoforest / independence polynomial -1` × `simplicial collapse / barycentric subdivision` × `Davis complex / right-angled Coxeter group`）
 - **审稿评语**：具备原库之外的实质新数学增量——将已知森林独立复形可折叠性推广到带环伪森林（新证 2-正则图上 $I(G;-1)\neq 0$），跨 3 域消元得到极简充要刻画，并用 5 顶点 6 边蝴蝶结图给出差 1 条边即失效的尖锐边界；作为高质量命题/积木定为 `Tier B`（尚未推广至更一般多环图的完整分类，距 `Tier A` 仍差一步）。
+
+---
+
+### <a id="d-002"></a>D-002 · `Tier B` — 截断退化斯特林级数何时能给出概率权重
+- **自然语言表述（中文）**：从退化指数级数（带实参数 $\lambda$ 的指数级数变体）删去次数不超过 $r$ 的项，再取 $k \ge 1$ 次幂。所得系数能当作非退化的概率权重（全部非负，且至少两个严格为正），**当且仅当** $\lambda \le 0$，或 $\lambda = 1/m$ 且整数 $m \ge r+2$。$\lambda \le 0$ 时正系数出现在所有 $n \ge k(r+1)$；合法倒数情形的正系数恰在 $k(r+1) \le n \le km$，归一化后的均值正好可取 $(k(r+1), km)$ 内任意实数。$m = r+1$ 只剩一个正系数，$1 \le m \le r$ 时级数全为零。
+- **Informal Statement (English)**：Drop all terms of degree at most $r$ from the degenerate exponential series (an exponential series with a real parameter $\lambda$), and raise the remainder to a positive integer power $k$. Its coefficients can serve as nondegenerate probability weights—all nonnegative and at least two positive—**exactly when** $\lambda \le 0$ or $\lambda = 1/m$ for an integer $m \ge r+2$. For $\lambda \le 0$, the positive coefficients occur at all $n \ge k(r+1)$; for the admissible reciprocals they occur exactly at $k(r+1) \le n \le km$, and the possible means after weighting by positive powers of a variable and normalizing fill the open interval $(k(r+1), km)$. For $m = r+1$ only one coefficient is positive, and for $1 \le m \le r$ all coefficients vanish.
+- **Lean 代码**：[D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) — 主声明 `Discovery.truncatedDegStirlingSecondSeries_nondeg_nonneg_iff`；核心阻碍 `Discovery.exists_truncatedDegStirlingSecond_neg_of_pos_not_inv_nat`；有限支撑均值范围 `Discovery.truncatedDegStirlingSecond_meanDomain_eq_Ioo`
+- **组合来源**：`PaperLib.Combinatorics.Enumerative.TruncatedDegenerateStirling`（系数与解析展开）× `PaperLib.Combinatorics.Analytic.Pringsheim`（正侧解析延拓与非负系数的矛盾）× `PaperLib.Probability.Distributions.PowerSeriesDistribution.MeanParameterization`（均值）× Mathlib 广义二项级数与实幂导数
+- **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，含非退化顶层 `example`（$r=1, k=2, \lambda=1/3$ 正系数恰在 4、5、6 且均值范围为 $(4,6)$；$\lambda=2$ 时第 5 个斯特林数为 $-30$；$\lambda=1/2$ 与 $\lambda=1$ 分别验证单项和零级数边界）
+- **文献查重**：OpenAlex 宽检索 **109 命中**（查询式：`(truncated degenerate Stirling numbers OR nonnegative OR sign change) AND (degenerate Stirling numbers of the second kind OR Pringsheim OR power series distribution) AND (truncated degenerate exponential OR nonnegative coefficients OR binomial series)`，为宽检索命中而非同一定理条数）。最近命中 *Study on $r$-truncated degenerate Stirling numbers of the second kind* (2022, `doi:10.1515/math-2022-0535`) 研究同一对象的公式与恒等式；已核对的结果未见任意 $k$ 的负系数障碍或上述双向分类，不宣称文献首创。
+- **审稿评语**：`Tier B`；任意截断、任意正整数次幂下的非整数倒数情形，都需要证明取幂不消除负侧奇点，才能用 Vivanti–Pringsheim 定理推出负系数；这补上原库的展开与低阶系数为零结论所没有的必要性，给出有真实边界的分类，实质增量不依赖附带均值公式。
