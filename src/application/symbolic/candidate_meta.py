@@ -8,10 +8,11 @@ from typing import Any
 META_TEMPLATE = """{
   "title": "Short theorem title",
   "novelty_terms": [
-    ["concept A", "synonym A"],
-    ["concept B", "synonym B"]
+    ["exact domain concept A", "strict synonym A"],
+    ["exact domain concept B", "strict synonym B"]
   ]
-}"""
+}
+(Rules: groups are AND-ed, items inside a group are OR-ed; use 2-3 specific multi-word phrases, never mix unrelated concepts in one group or use generic words like nonnegative/bound/series.)"""
 
 
 GENERIC_SINGLE_TERMS = {
