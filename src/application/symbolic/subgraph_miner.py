@@ -240,11 +240,11 @@ class SubgraphMiner:
                 consumers[c].append(tid)
 
         # Keep top substantive theorems per bridge to bound fan-out
-        for c in list(producers):
-            producers[c].sort(key=lambda t: -thm_meta[t][3])
+        for c in sorted(producers):
+            producers[c].sort(key=lambda t: (-thm_meta[t][3], t))
             producers[c] = producers[c][:8]
-        for c in list(consumers):
-            consumers[c].sort(key=lambda t: -thm_meta[t][3])
+        for c in sorted(consumers):
+            consumers[c].sort(key=lambda t: (-thm_meta[t][3], t))
             consumers[c] = consumers[c][:8]
 
         def idf(c: str) -> float:
@@ -365,7 +365,7 @@ class SubgraphMiner:
                     if len(candidates) >= max_chain_cands:
                         return
 
-        for c1 in sorted(valid_bridges, key=lambda x: -idf(x)):
+        for c1 in sorted(valid_bridges, key=lambda x: (-idf(x), x)):
             if len(candidates) >= max_chain_cands:
                 break
             for a_id in producers[c1][:4]:
@@ -399,7 +399,7 @@ class SubgraphMiner:
             cs = by_namespace[ns]
             if len(cs) < 2 or len(cs) > 40:
                 continue
-            cs_sorted = sorted(cs, key=lambda x: -idf(x))[:10]
+            cs_sorted = sorted(cs, key=lambda x: (-idf(x), x))[:10]
             for i in range(len(cs_sorted)):
                 c1 = cs_sorted[i]
                 if not producers[c1]:
