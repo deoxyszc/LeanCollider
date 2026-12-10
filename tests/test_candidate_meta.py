@@ -23,6 +23,11 @@ class CandidateMetaTests(unittest.TestCase):
             normalize_novelty_terms([" quantum query , las vegas ", "fourier tail"]),
             ["quantum query,las vegas", "fourier tail"],
         )
+        # Generic single-word terms are stripped when specific phrases exist in the same OR-group
+        self.assertEqual(
+            normalize_novelty_terms([["truncated degenerate Stirling", "nonnegative", "positive"], ["Pringsheim"]]),
+            ["truncated degenerate Stirling", "Pringsheim"],
+        )
 
     def test_load_candidate_meta_accepts_terms_alias_and_caps_groups(self) -> None:
         with tempfile.TemporaryDirectory() as td:

@@ -14,6 +14,14 @@ META_TEMPLATE = """{
 }"""
 
 
+GENERIC_SINGLE_TERMS = {
+    "nonnegative", "positive", "negative", "bound", "bounds", "inequality",
+    "equality", "convergence", "continuous", "smooth", "finite", "infinite",
+    "series", "theorem", "lemma", "graph", "group", "ring", "field", "space",
+    "function", "distribution", "probability", "polynomial", "matrix", "order",
+}
+
+
 def normalize_novelty_terms(raw: Any, max_groups: int = 3) -> list[str]:
     """Normalize novelty_terms into NoveltyChecker `--term` strings (comma-separated synonyms)."""
     if not isinstance(raw, list):
@@ -27,6 +35,10 @@ def normalize_novelty_terms(raw: Any, max_groups: int = 3) -> list[str]:
             parts = [str(p).strip() for p in item if isinstance(p, (str, int, float)) and str(p).strip()]
         else:
             continue
+        if len(parts) > 1:
+            specific = [p for p in parts if p.lower() not in GENERIC_SINGLE_TERMS]
+            if specific:
+                parts = specific
         if parts:
             normalized.append(",".join(parts))
 
