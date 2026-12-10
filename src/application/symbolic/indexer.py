@@ -47,8 +47,8 @@ SKIP_NAME_SUBSTRS = (
     "rfl",
 )
 
-# Extract leading head predicate/identifier of a proposition
-HEAD_IDENT_RE = re.compile(r"^(?:¬\s*)?([A-Z][A-Za-z0-9_.]*)\b")
+# Extract leading head predicate/identifier of a proposition (require >=3 chars to exclude single/two-letter type vars)
+HEAD_IDENT_RE = re.compile(r"^(?:¬\s*)?([A-Z][A-Za-z0-9_.]{2,})\b")
 
 
 def split_top_level_arrows(expr: str) -> list[str]:
