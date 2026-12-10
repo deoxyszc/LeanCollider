@@ -17,6 +17,8 @@ class SubgraphMinerTests(unittest.TestCase):
         self.assertFalse(is_valid_bridge_concept("M"))
         self.assertFalse(is_valid_bridge_concept("Z.Nonempty"))
         self.assertFalse(is_valid_bridge_concept("Matrix.replicateCol"))
+        self.assertFalse(is_valid_bridge_concept("Fin.castAdd"))
+        self.assertFalse(is_valid_bridge_concept("List.IsChain"))
         self.assertTrue(is_valid_bridge_concept("Metric.upperBoxDim"))
         self.assertTrue(is_valid_bridge_concept("SpectralRadius"))
 

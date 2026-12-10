@@ -65,14 +65,29 @@ EXTRA_STOP_SYMBOLS = {
 TOP_IFF_RE = re.compile(r"\s*↔\s*")
 
 
+PLUMBING_PREFIXES = {
+    "Fin",
+    "List",
+    "Array",
+    "Vector",
+    "Prod",
+    "Sum",
+    "Option",
+    "Subtype",
+    "Sigma",
+    "Equiv",
+    "Function",
+}
+
+
 def is_valid_bridge_concept(tok: str) -> bool:
-    """Filter out single-letter type variables, local chains, and ubiquitous plumbing."""
+    """Filter out single-letter type variables, container/index plumbing, and ubiquitous symbols."""
     if not tok or tok in STOP_SYMBOLS or tok in EXTRA_STOP_SYMBOLS:
         return False
     if "." in tok:
         parts = tok.split(".")
         # Reject local variable method chains like `Z.Nonempty`, `A.Finite`, `M.card`
-        if len(parts[0]) <= 2:
+        if len(parts[0]) <= 2 or parts[0] in PLUMBING_PREFIXES:
             return False
         if parts[-1] in {"Nonempty", "Finite", "Infinite", "Injective", "Surjective", "Bijective"}:
             return False
