@@ -69,6 +69,21 @@ class SubgraphMinerTests(unittest.TestCase):
             self.assertTrue(patterns & {"DIRECTED_3CHAIN", "CONVERGENT_TRIANGLE"})
             self.assertTrue(all(len(set(c.domains)) == 3 for c in cands))
 
+            # Verify explored_file records and skips previously surfaced top candidates
+            explored = Path(td) / "explored.txt"
+            first_run = miner.mine(
+                min_proof_lines=10, max_df=20, min_df=2, limit=10,
+                jitter=0.3, seed=42, explored_file=explored, record_top=1,
+            )
+            self.assertTrue(explored.exists())
+            first_fp = SubgraphMiner.fingerprint(first_run[0])
+            second_run = miner.mine(
+                min_proof_lines=10, max_df=20, min_df=2, limit=10,
+                jitter=0.3, seed=42, explored_file=explored, record_top=1,
+            )
+            if len(first_run) > 1:
+                self.assertNotEqual(SubgraphMiner.fingerprint(second_run[0]), first_fp)
+
 
 if __name__ == "__main__":
     unittest.main()

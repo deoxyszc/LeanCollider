@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import math
+import random
 import re
 import sqlite3
 from collections import Counter, defaultdict
@@ -161,6 +163,11 @@ class SubgraphMiner:
         min_df: int = 2,
         limit: int = 30,
         per_domain_triple_limit: int = 2,
+        jitter: float = 0.0,
+        seed: int | None = None,
+        domain_filter: str | None = None,
+        explored_file: Path | None = None,
+        record_top: int = 0,
     ) -> list[SubgraphCandidate]:
         conn = sqlite3.connect(self.db_path)
         rows = conn.execute(
@@ -394,7 +401,31 @@ class SubgraphMiner:
             if hole_count >= limit * 10:
                 break
 
-        candidates.sort(key=lambda x: -x.score)
+        if domain_filter:
+            target_dom = domain_filter.lower()
+            candidates = [c for c in candidates if any(d.lower() == target_dom for d in c.domains)]
+
+        explored_keys: set[str] = set()
+        if explored_file and explored_file.exists():
+            explored_keys = {
+                line.strip()
+                for line in explored_file.read_text(encoding="utf-8").splitlines()
+                if line.strip()
+            }
+
+        if explored_keys:
+            unexplored = [c for c in candidates if self.fingerprint(c) not in explored_keys]
+            if unexplored:
+                candidates = unexplored
+
+        if jitter > 0.0:
+            rng = random.Random(seed)
+            j = min(0.95, max(0.0, jitter))
+            scored = [(c.score * rng.uniform(1.0 - j, 1.0 + j), c) for c in candidates]
+            scored.sort(key=lambda x: -x[0])
+            candidates = [c for _, c in scored]
+        else:
+            candidates.sort(key=lambda x: -x.score)
 
         # Diversify across domain triples and balance pattern types
         selected: list[SubgraphCandidate] = []
@@ -412,7 +443,20 @@ class SubgraphMiner:
             selected.append(cand)
             if len(selected) >= limit:
                 break
+
+        if explored_file and record_top > 0 and selected:
+            explored_file.parent.mkdir(parents=True, exist_ok=True)
+            with explored_file.open("a", encoding="utf-8") as f:
+                for cand in selected[:record_top]:
+                    f.write(self.fingerprint(cand) + "\n")
+
         return selected
+
+    @staticmethod
+    def fingerprint(cand: SubgraphCandidate) -> str:
+        names = sorted(str(n.get("name", "")) for n in cand.nodes)
+        raw = f"{cand.pattern}|{'|'.join(names)}"
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
     @staticmethod
     def save_jsonl(items: list[SubgraphCandidate], out_path: Path) -> None:

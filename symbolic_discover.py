@@ -178,10 +178,16 @@ def cmd_main_collide(args: argparse.Namespace) -> None:
 
 def cmd_subgraph_mine(args: argparse.Namespace) -> None:
     miner = SubgraphMiner(Path(args.db))
+    explored_path = Path(args.explored_file) if args.explored_file else None
     items = miner.mine(
         min_proof_lines=args.min_proof_lines,
         max_df=args.max_df,
         limit=args.limit,
+        jitter=args.jitter,
+        seed=args.seed,
+        domain_filter=args.domain,
+        explored_file=explored_path,
+        record_top=args.show if explored_path else 0,
     )
     out_path = Path(args.out)
     miner.save_jsonl(items, out_path)
@@ -310,6 +316,10 @@ def main() -> None:
     p_sg.add_argument("--max-df", type=int, default=50)
     p_sg.add_argument("--limit", type=int, default=30)
     p_sg.add_argument("--show", type=int, default=8)
+    p_sg.add_argument("--jitter", type=float, default=0.0, help="Random multiplicative score noise in [0, 0.95] for run-to-run diversity")
+    p_sg.add_argument("--seed", type=int, default=None, help="Optional RNG seed when --jitter > 0")
+    p_sg.add_argument("--domain", default=None, help="Optional domain filter (require at least one node in this domain)")
+    p_sg.add_argument("--explored-file", default=None, help="Optional path to record/skip previously surfaced subgraph fingerprints")
     p_sg.set_defaults(func=cmd_subgraph_mine)
 
     p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
