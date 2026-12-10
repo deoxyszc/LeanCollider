@@ -1,7 +1,7 @@
 [project]
-name = "leanconjecturer"
-version = "0.1.0"
-description = "Add your description here"
+name = "leancollider"
+version = "0.3.0"
+description = "Cross-domain Lean 4 mathematical discovery engine via directed subgraph composition, 1-hole bridging, and kernel verification."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

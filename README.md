@@ -1,6 +1,6 @@
-# LeanConjecturer
+# LeanCollider
 
-基于 `auto-res/LeanConjecturer` 深度重构的**跨领域 Lean 4 自动数学发现引擎**。
+基于 `auto-res/LeanConjecturer` 深度重构的**跨领域 Lean 4 自动数学发现引擎（形式化定理对撞机）**。
 
 核心范式是以 **纯代码图谱分析（0 token）+ Lean 4 内核严格验真 + 免费文献查重 + 强模型冷面分级审稿** 为主线，从百万级形式化数学代码库（Mathlib 4、DeepMind `PaperLib`、`FormalConjectures` 及社区最新 Lean 证明库）中，通过**有向子图组合、1-Hole 填坑与消元压缩**，挖掘陈述简短、具备实质新数学增量的跨领域定理。
 
@@ -66,7 +66,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 ## 目录结构
 
 ```text
-LeanConjecturer/
+LeanCollider/
 ├── symbolic_discover.py               # 零依赖统一 CLI 入口
 ├── DISCOVERIES.md                     # 过审发现总览表与详情卡片（含评级、查重与审稿评语）
 ├── discoveries/                       # 通过 Lean 4 内核验证的正式发现源码
