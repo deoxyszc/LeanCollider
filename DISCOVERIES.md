@@ -14,7 +14,6 @@
 | :--- | :---: | :--- | :--- |
 | [DEMO-001](#demo-001) | `DEMO` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
 | [D-001](#d-001) | `Tier B` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
-| [D-002](#d-002) | `Tier B` | 折叠连分数的最佳逼近分母保留/消失与计数规律 | [D002_folded_convergent_best_approx_den.lean](./discoveries/D002_folded_convergent_best_approx_den.lean) |
 
 ---
 
@@ -35,12 +34,3 @@
 - **Lean 代码**：[D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) — `Discovery.davisComplex_collapsesTo_deletion_iff_eval_neg_one_eq_zero`
 - **组合来源**：伪森林的独立多项式与叶子归约（组合学）× 锥的相对塌缩与重心细分（单形拓扑）× 右角 Coxeter 群 Davis 复形的顶点链环（几何群论）
 - **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，公理 `[propext, Classical.choice, Quot.sound]`；核验 `verify-result-118e641bb9`（含带环肯定例、三角形否定例、5 顶点 6 边蝴蝶结图尖锐性反例）
-
----
-
-### <a id="d-002"></a>D-002 · `Tier B` — 折叠连分数的最佳逼近分母保留/消失与计数规律
-- **人话定理（中文）**：把一个无理数的连分数按参数“折叠”成有理数。在定理条件下，折叠参数至少为 2 时，原来的分母 $q_m$ 仍是最佳逼近分母；参数恰好为 1 时，$q_m$ 被跳过，而且最佳逼近分母的总数**恰好少两个**。例如从 $\sqrt{2}-1$ 出发，参数取 2 时分母 5 保留（共 7 个），取 1 时分母 5 消失（共 5 个）。
-- **Informal Theorem (English)**：Folding the continued fraction of an irrational number produces a rational number. Under the theorem's assumptions, the original denominator $q_m$ remains a best-approximation denominator when the folding parameter is at least 2. At parameter 1, $q_m$ drops out and the total count is **exact two smaller**. For $\sqrt{2}-1$ at the second convergent, this is the difference between keeping and skipping denominator 5 (counts 7 vs. 5).
-- **Lean 代码**：[D002_folded_convergent_best_approx_den.lean](./discoveries/D002_folded_convergent_best_approx_den.lean) — `Discovery.foldedConvergent_bestApproxDen_of_two_le`, `Discovery.foldedConvergent_bestApproxDen_one`
-- **组合来源**：`Dynamics.Circle.Ostrowski`（Gauss 迭代分母与 Ostrowski 阈值）× `Algebra.ContinuedFractions.Folding`（van der Poorten–Shallit 折叠）× `NumberTheory.DiophantineApproximation.BestApproximation.Lagrange`（第二类最佳逼近）
-- **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，核验 `branch-verify-b1-454d9a554c`（含 $\sqrt{2}-1$ 保留/消失及计数 7/5 见证；OpenAlex/arXiv 组合查询零命中）
