@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from src.application.symbolic.candidate_meta import load_candidate_meta
+from src.application.symbolic.corpus_ingestor import CorpusIngestor
 from src.application.symbolic.cut_synthesizer import CutSynthesizer
 from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
@@ -195,9 +196,10 @@ def cmd_subgraph_mine(args: argparse.Namespace) -> None:
 
     for idx, c in enumerate(items[: args.show], 1):
         dom_str = " × ".join(c.domains)
+        src_str = "+".join(c.sources)
         print(
             f"[{idx:02d}] Score={c.score} | [{c.pattern}] {dom_str} "
-            f"| depth={c.total_proof_lines}L | ext_concepts={c.external_concept_count}"
+            f"| src={src_str} | depth={c.total_proof_lines}L | ext={c.external_concept_count} | core={c.core_ratio:.0%}"
         )
         print(f"     Eliminated: {c.eliminated_concepts}")
         if c.hole_hint:
@@ -206,6 +208,24 @@ def cmd_subgraph_mine(args: argparse.Namespace) -> None:
             print(f"     - {node['role']} [{node['domain']}] ({node['file']} :: {node['name']}, {node['proof_lines']}L)")
             print(f"         {node['signature']}")
         print()
+
+
+def cmd_ingest(args: argparse.Namespace) -> None:
+    ingestor = CorpusIngestor(Path(args.db))
+    stats = ingestor.ingest_directory(
+        source=args.source,
+        root=Path(args.root),
+        min_proof_lines=args.min_proof_lines,
+    )
+    print(f"Ingested corpus `{args.source}` from {args.root} into {args.db}:")
+    for k, v in stats.items():
+        print(f"  {k}: {v:,}")
+
+
+def cmd_refresh_core(args: argparse.Namespace) -> None:
+    ingestor = CorpusIngestor(Path(args.db))
+    total = ingestor.refresh_core_concepts(Path(args.mathlib_db))
+    print(f"Refreshed core_concepts table in {args.db} from {args.mathlib_db}: {total:,} core concepts")
 
 
 def cmd_check_novelty(args: argparse.Namespace) -> None:
@@ -321,6 +341,18 @@ def main() -> None:
     p_sg.add_argument("--domain", default=None, help="Optional domain filter (require at least one node in this domain)")
     p_sg.add_argument("--explored-file", default=None, help="Optional path to record/skip previously surfaced subgraph fingerprints")
     p_sg.set_defaults(func=cmd_subgraph_mine)
+
+    p_ing = sub.add_parser("ingest", help="Incrementally ingest an external Lean 4 corpus into main_theorems.db")
+    p_ing.add_argument("--source", required=True, help="Corpus source tag (e.g. grh-compact, discoveries)")
+    p_ing.add_argument("--root", required=True, help="Directory or file containing .lean sources")
+    p_ing.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_ing.add_argument("--min-proof-lines", type=int, default=4)
+    p_ing.set_defaults(func=cmd_ingest)
+
+    p_rc = sub.add_parser("refresh-core", help="Sync Mathlib core_concepts table into main_theorems.db")
+    p_rc.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_rc.add_argument("--mathlib-db", default=str(DEFAULT_DB))
+    p_rc.set_defaults(func=cmd_refresh_core)
 
     p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
     p_nv.add_argument(

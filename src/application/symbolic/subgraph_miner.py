@@ -135,9 +135,11 @@ class SubgraphCandidate:
     score: float
     pattern: str  # DIRECTED_3CHAIN | CONVERGENT_TRIANGLE | ONE_HOLE_BRIDGE
     domains: list[str]
+    sources: list[str]
     eliminated_concepts: list[str]
     hole_hint: str
     external_concept_count: int
+    core_ratio: float
     total_proof_lines: int
     nodes: list[dict[str, object]]
 
@@ -170,28 +172,49 @@ class SubgraphMiner:
         record_top: int = 0,
     ) -> list[SubgraphCandidate]:
         conn = sqlite3.connect(self.db_path)
-        rows = conn.execute(
-            """
-            SELECT id, name, domain, rel_file, proof_lines, signature
-            FROM main_theorems
-            WHERE proof_lines >= ?
-            ORDER BY proof_lines DESC
-            """,
-            (min_proof_lines,),
-        ).fetchall()
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(main_theorems)")}
+        has_source = "source" in cols
+        if has_source:
+            rows = conn.execute(
+                """
+                SELECT id, name, domain, rel_file, proof_lines, signature, COALESCE(source, 'paperlib')
+                FROM main_theorems
+                WHERE proof_lines >= ?
+                ORDER BY proof_lines DESC
+                """,
+                (min_proof_lines,),
+            ).fetchall()
+        else:
+            rows = [
+                (*r, "paperlib")
+                for r in conn.execute(
+                    """
+                    SELECT id, name, domain, rel_file, proof_lines, signature
+                    FROM main_theorems
+                    WHERE proof_lines >= ?
+                    ORDER BY proof_lines DESC
+                    """,
+                    (min_proof_lines,),
+                ).fetchall()
+            ]
+
+        core_concepts: set[str] = set()
+        tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "core_concepts" in tables:
+            core_concepts = {r[0] for r in conn.execute("SELECT concept FROM core_concepts")}
         conn.close()
 
-        thm_meta: dict[int, tuple[str, str, str, int, str]] = {}
+        thm_meta: dict[int, tuple[str, str, str, int, str, str]] = {}
         prem_map: dict[int, set[str]] = {}
         concl_map: dict[int, set[str]] = {}
         df_prem: Counter[str] = Counter()
         df_concl: Counter[str] = Counter()
 
-        for tid, name, dom, rfile, plines, sig in rows:
+        for tid, name, dom, rfile, plines, sig, src in rows:
             p_set, c_set = split_signature_directed(sig)
             if not p_set and not c_set:
                 continue
-            thm_meta[tid] = (dom, name, rfile, plines, sig)
+            thm_meta[tid] = (dom, name, rfile, plines, sig, src)
             prem_map[tid] = p_set
             concl_map[tid] = c_set
             for c in p_set:
@@ -226,9 +249,10 @@ class SubgraphMiner:
             return math.log(total_thms / (1.0 + df_prem[c] + df_concl[c]))
 
         def make_node(tid: int, role: str) -> dict[str, object]:
-            dom, name, rfile, plines, sig = thm_meta[tid]
+            dom, name, rfile, plines, sig, src = thm_meta[tid]
             return {
                 "role": role,
+                "source": src,
                 "domain": dom,
                 "file": rfile,
                 "name": name,
@@ -240,21 +264,27 @@ class SubgraphMiner:
             tids: tuple[int, int, int],
             eliminated: list[str],
             pattern_bonus: float,
-        ) -> tuple[float, int, int]:
+        ) -> tuple[float, int, float, int, list[str]]:
             a, b, c = tids
             all_concepts = (
                 prem_map[a] | concl_map[a] | prem_map[b] | concl_map[b] | prem_map[c] | concl_map[c]
             )
             external = all_concepts - set(eliminated)
             ext_cnt = len(external)
+            core_hits = sum(1 for x in external if x in core_concepts) if core_concepts else 0
+            core_ratio = round(core_hits / max(1, ext_cnt), 3) if ext_cnt > 0 else 0.0
             total_lines = thm_meta[a][3] + thm_meta[b][3] + thm_meta[c][3]
+            sources = sorted({thm_meta[a][5], thm_meta[b][5], thm_meta[c][5]})
+            cross_repo_bonus = 1.25 if len(sources) >= 2 else 1.0
+            core_bonus = 1.0 + 0.4 * core_ratio
             rarity = sum(idf(x) for x in eliminated) / max(1, len(eliminated))
-            # Compression score: deep proofs * mean bridge rarity / concise external interface
+            # Compression score: deep proofs * rare eliminated bridges * mainstream external concepts * cross-repo bonus
             score = round(
-                (math.log1p(total_lines) * rarity * pattern_bonus) / (1.0 + 0.35 * ext_cnt),
+                (math.log1p(total_lines) * rarity * pattern_bonus * core_bonus * cross_repo_bonus)
+                / (1.0 + 0.35 * ext_cnt),
                 3,
             )
-            return score, ext_cnt, total_lines
+            return score, ext_cnt, core_ratio, total_lines, sources
 
         candidates: list[SubgraphCandidate] = []
         seen_triples: set[tuple[int, int, int]] = set()
@@ -295,15 +325,19 @@ class SubgraphMiner:
                                 eliminated = [c1, c2]
                                 bonus = 1.0
 
-                            sc, ext_cnt, total_lines = score_subgraph((a_id, b_id, c_id), eliminated, bonus)
+                            sc, ext_cnt, core_ratio, total_lines, sources = score_subgraph(
+                                (a_id, b_id, c_id), eliminated, bonus
+                            )
                             candidates.append(
                                 SubgraphCandidate(
                                     score=sc,
                                     pattern=pattern,
                                     domains=[d1, d2, d3],
+                                    sources=sources,
                                     eliminated_concepts=eliminated,
                                     hole_hint="",
                                     external_concept_count=ext_cnt,
+                                    core_ratio=core_ratio,
                                     total_proof_lines=total_lines,
                                     nodes=[
                                         make_node(a_id, "A (producer)"),
@@ -374,15 +408,19 @@ class SubgraphMiner:
                         seen_triples.add(key)
 
                         eliminated = [c1, c2, c3]
-                        sc, ext_cnt, total_lines = score_subgraph((a_id, b_id, c_id), eliminated, 1.25)
+                        sc, ext_cnt, core_ratio, total_lines, sources = score_subgraph(
+                            (a_id, b_id, c_id), eliminated, 1.25
+                        )
                         candidates.append(
                             SubgraphCandidate(
                                 score=sc,
                                 pattern="ONE_HOLE_BRIDGE",
                                 domains=[d1, d3, d2],
+                                sources=sources,
                                 eliminated_concepts=eliminated,
                                 hole_hint=f"Missing bridge in `{ns}`: `{c1}` ==> `{c2}`",
                                 external_concept_count=ext_cnt,
+                                core_ratio=core_ratio,
                                 total_proof_lines=total_lines,
                                 nodes=[
                                     make_node(a_id, "A (produces left of hole)"),
