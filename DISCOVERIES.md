@@ -15,7 +15,6 @@
 | [DEMO-001](#demo-001) | `DEMO` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
 | [D-001](#d-001) | `Tier B` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
 | [D-002](#d-002) | `Tier B` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
-| [D-003](#d-003) | `Tier B` | 麦考利结式的多项式消元与分次块变换 | [D003_macaulay_resultant_graded_parabolic_action.lean](./discoveries/D003_macaulay_resultant_graded_parabolic_action.lean) |
 
 ---
 
@@ -51,14 +50,3 @@
 - **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，含非退化顶层 `example`（$r=1, k=2, \lambda=1/3$ 正系数恰在 4、5、6 且均值范围为 $(4,6)$；$\lambda=2$ 时第 5 个斯特林数为 $-30$；$\lambda=1/2$ 与 $\lambda=1$ 分别验证单项和零级数边界）
 - **文献查重**：精准 OpenAlex 查重结果极稀疏（`SPARSE_INTERSECTION`）：① `(truncated degenerate Stirling) AND (nonnegative OR sign change OR positive coefficients OR probability distribution)` 仅 **5 命中**，最近相关为 *Study on $r$-truncated degenerate Stirling numbers of the second kind* (2022, `doi:10.1515/math-2022-0535`) 及 *Some results on $r$-truncated degenerate Poisson random variables* (2022, `doi:10.1142/s0218348x22401922`)，均未见任意 $k$ 的负系数障碍与上述双向分类；② `(degenerate Stirling) AND (Pringsheim OR power series distribution)` 仅 **1 篇无关日文文献（有效命中 0）**。
 - **审稿评语**：`Tier B`；任意截断、任意正整数次幂下的非整数倒数情形，都需要证明取幂不消除负侧奇点，才能用 Vivanti–Pringsheim 定理推出负系数；这补上原库的展开与低阶系数为零结论所没有的必要性，给出有真实边界的分类，实质增量不依赖附带均值公式。
-
----
-
-### <a id="d-003"></a>D-003 · `Tier B` — 麦考利结式的多项式消元与分次块变换
-- **自然语言表述（中文）**：把一个低次齐次方程乘上次数恰好补齐的齐次多项式，再加到一个高次方程上，不会改变麦考利结式；这允许添加非常数乘子。更一般地，把两组次数各自相同的齐次方程按一个分次上三角块矩阵做变换，结式会乘上由两个对角块行列式及方程次数决定的明确因子，因此即使系数环上对角块奇异，公式仍成立。
-- **Informal Statement (English)**：Adding a homogeneous polynomial multiple of the appropriate degree of a lower-degree form to a higher-degree form leaves the Macaulay resultant unchanged, including when the multiplier is nonconstant. More generally, applying a graded block upper-triangular transformation to two groups of forms, each group having a common degree, scales the resultant by an explicit factor determined by the determinants of the diagonal blocks and the degrees; the formula remains valid even when either diagonal block is singular.
-- **Lean 代码**：[D003_macaulay_resultant_graded_parabolic_action.lean](./discoveries/D003_macaulay_resultant_graded_parabolic_action.lean) — `Discovery.multivariateResultant_rowAdd_poly`、`Discovery.multivariateResultant_parabolicBlockAction`
-- **组合来源**：`PaperLib.RingTheory.MvPolynomial.MacaulayResultant.LinearInvariance`（同次方程常数倍行加法及同次块变换）× `PaperLib.RepresentationTheory.PSHAlgebra.GLParabolic`（上三角分块矩阵的对角块可逆性）；GL 单位因子与 `Fin.succ` 特例为派生结论，`PermanentIP` 不作为证明依赖
-- **内核验证**：PaperLib `v4.36.0`，Lean 编译与传递公理审计通过，0 `sorry`，含次数 1、2 及非常数齐次乘子 `X 0 + 2 * X 1` 的顶层整数例子（结果为 18）；公理仅 `[propext, Classical.choice, Quot.sound]`；核验 `branch-verify-b3-6b627473cc`
-- **文献查重**：OpenAlex 联查 **2 命中**，arXiv 0 命中（`SPARSE_INTERSECTION`；查询词：`(Macaulay resultant OR multivariate resultant) AND (parabolic subgroup OR block upper triangular) AND (polynomial elimination OR homogeneous polynomial)`）；命中 *Solving Polynomial Systems via Truncated Normal Forms* 与 *The space of morphisms on projective space*，核验报告未发现同一陈述，不据此声称文献首创
-- **审稿评语**：PaperLib 的 `multivariateResultant_rowAdd` 只涵盖同次方程的常数倍行加法；本结果处理不同次数之间的非常数齐次乘子，并以通用系数特化证明精确分块行列式公式，推广到任意交换环且允许对角块奇异。这是原库之外的实质数学增量，而非索引转换或 `GLParabolic` 类型对齐，评为 `Tier B`。
