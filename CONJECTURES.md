@@ -12,21 +12,17 @@
 
 | 编号 | 状态 | 标题 | Lean 陈述源码 |
 | :--- | :---: | :--- | :--- |
-| *(虚位以待)* | — | 尚未收录未证猜想（后续按 `C-001` 起顺序追加） | — |
+| [DEMO-C001](#demo-c001) | `DEMO` | Collatz 猜想（$3n+1$ 问题，格式示例） | [DEMO_C001_collatz.lean](./conjectures/DEMO_C001_collatz.lean) |
 
 ---
 
 ## 详情
 
-*(后续按如下卡片格式顺序追加：)*
-
-<!--
-### <a id="c-001"></a>C-001 · `Open Conjecture` — 简短标题
-- **自然语言表述（中文）**：...
-- **Informal Statement (English)**：...
-- **Lean 陈述**：[C001_xxx.lean](./conjectures/C001_xxx.lean) — `Conjecture.xxx`（1 `sorry`；含至少 2 个 0 `sorry` 小例子验证）
-- **组合来源**：...
-- **卡点与已探明进展**：...
-- **文献查重**：...
-- **审稿评语**：...
--->
+### <a id="demo-c001"></a>DEMO-C001 · `DEMO`（格式示例）
+- **自然语言表述（中文）**：对任意正整数 $n$，反复执行“偶数除以 2、奇数乘 3 加 1”，有限步后总能到达 $1$。
+- **Informal Statement (English)**：For every positive integer $n$, iterating the map $n \mapsto n/2$ (if even) and $n \mapsto 3n+1$ (if odd) eventually reaches $1$.
+- **Lean 陈述**：[DEMO_C001_collatz.lean](./conjectures/DEMO_C001_collatz.lean) — `Conjecture.demo_collatz_conjecture`（1 `sorry`；含 `n=3` 与 `n=6` 两个 0 `sorry` 具体 `example` 见证）
+- **组合来源**：经典现成示例（非 AI 挖掘，仅用于规范 `archivist` 追加 `C-001+` 的卡片格式）
+- **卡点与已探明进展**：著名公开难题，尚无一般证明。
+- **文献查重**：不适用（经典已知开放猜想，仅作格式示例）
+- **审稿评语**：仅作 `CONJECTURES.md` 格式示例；后续 AI 自主发现的未证猜想请从 **`C-001`** 起顺序追加。
