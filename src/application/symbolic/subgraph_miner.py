@@ -492,26 +492,22 @@ class SubgraphMiner:
             target_dom = domain_filter.lower()
             candidates = [c for c in candidates if any(d.lower() == target_dom for d in c.domains)]
 
-        explored_keys: set[str] = set()
+        explored_counts: Counter[str] = Counter()
         if explored_file and explored_file.exists():
-            explored_keys = {
-                line.strip()
-                for line in explored_file.read_text(encoding="utf-8").splitlines()
-                if line.strip()
-            }
+            for line in explored_file.read_text(encoding="utf-8").splitlines():
+                tok = line.strip()
+                if tok:
+                    explored_counts[tok] += 1
 
-        if explored_keys:
-            unexplored = [c for c in candidates if self.fingerprint(c) not in explored_keys]
-            if unexplored:
-                candidates = unexplored
+        def effective_score(cand: SubgraphCandidate) -> float:
+            seen_n = explored_counts.get(self.fingerprint(cand), 0)
+            decay = 0.45**seen_n if seen_n > 0 else 1.0
+            noise = rng.uniform(1.0 - min(0.95, max(0.0, jitter)), 1.0 + min(0.95, max(0.0, jitter))) if rng is not None else 1.0
+            return cand.score * decay * noise
 
-        if rng is not None:
-            j = min(0.95, max(0.0, jitter))
-            scored = [(c.score * rng.uniform(1.0 - j, 1.0 + j), c) for c in candidates]
-            scored.sort(key=lambda x: -x[0])
-            candidates = [c for _, c in scored]
-        else:
-            candidates.sort(key=lambda x: -x.score)
+        scored = [(effective_score(c), c) for c in candidates]
+        scored.sort(key=lambda x: -x[0])
+        candidates = [c for _, c in scored]
 
         # Diversify across domain triples and balance pattern types
         selected: list[SubgraphCandidate] = []
