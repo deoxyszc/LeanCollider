@@ -365,7 +365,16 @@ class SubgraphMiner:
                     if len(candidates) >= max_chain_cands:
                         return
 
-        for c1 in sorted(valid_bridges, key=lambda x: (-idf(x), x)):
+        rng = random.Random(seed) if jitter > 0.0 else None
+        if rng is not None:
+            bridge_order = sorted(
+                sorted(valid_bridges),
+                key=lambda x: (-(idf(x) * rng.uniform(0.25, 1.75)), x),
+            )
+        else:
+            bridge_order = sorted(valid_bridges, key=lambda x: (-idf(x), x))
+
+        for c1 in bridge_order:
             if len(candidates) >= max_chain_cands:
                 break
             for a_id in producers[c1][:4]:
@@ -395,7 +404,10 @@ class SubgraphMiner:
                 by_namespace[c.split(".")[0]].append(c)
 
         hole_count = 0
-        for ns in sorted(by_namespace):
+        ns_order = sorted(by_namespace)
+        if rng is not None:
+            rng.shuffle(ns_order)
+        for ns in ns_order:
             cs = by_namespace[ns]
             if len(cs) < 2 or len(cs) > 40:
                 continue
@@ -493,8 +505,7 @@ class SubgraphMiner:
             if unexplored:
                 candidates = unexplored
 
-        if jitter > 0.0:
-            rng = random.Random(seed)
+        if rng is not None:
             j = min(0.95, max(0.0, jitter))
             scored = [(c.score * rng.uniform(1.0 - j, 1.0 + j), c) for c in candidates]
             scored.sort(key=lambda x: -x[0])
