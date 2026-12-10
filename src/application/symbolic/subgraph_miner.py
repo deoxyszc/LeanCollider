@@ -163,6 +163,7 @@ class SubgraphMiner:
         min_proof_lines: int = 12,
         max_df: int = 50,
         min_df: int = 2,
+        hops: int = 3,
         limit: int = 30,
         per_domain_triple_limit: int = 2,
         jitter: float = 0.0,
@@ -171,6 +172,7 @@ class SubgraphMiner:
         explored_file: Path | None = None,
         record_top: int = 0,
     ) -> list[SubgraphCandidate]:
+        hops = max(2, min(6, int(hops)))
         conn = sqlite3.connect(self.db_path)
         cols = {r[1] for r in conn.execute("PRAGMA table_info(main_theorems)")}
         has_source = "source" in cols
@@ -261,20 +263,22 @@ class SubgraphMiner:
             }
 
         def score_subgraph(
-            tids: tuple[int, int, int],
+            tids: tuple[int, ...],
             eliminated: list[str],
             pattern_bonus: float,
         ) -> tuple[float, int, float, int, list[str]]:
-            a, b, c = tids
-            all_concepts = (
-                prem_map[a] | concl_map[a] | prem_map[b] | concl_map[b] | prem_map[c] | concl_map[c]
-            )
+            all_concepts: set[str] = set()
+            total_lines = 0
+            source_set: set[str] = set()
+            for tid in tids:
+                all_concepts |= prem_map[tid] | concl_map[tid]
+                total_lines += thm_meta[tid][3]
+                source_set.add(thm_meta[tid][5])
             external = all_concepts - set(eliminated)
             ext_cnt = len(external)
             core_hits = sum(1 for x in external if x in core_concepts) if core_concepts else 0
             core_ratio = round(core_hits / max(1, ext_cnt), 3) if ext_cnt > 0 else 0.0
-            total_lines = thm_meta[a][3] + thm_meta[b][3] + thm_meta[c][3]
-            sources = sorted({thm_meta[a][5], thm_meta[b][5], thm_meta[c][5]})
+            sources = sorted(source_set)
             cross_repo_bonus = 1.25 if len(sources) >= 2 else 1.0
             core_bonus = 1.0 + 0.4 * core_ratio
             rarity = sum(idf(x) for x in eliminated) / max(1, len(eliminated))
@@ -287,78 +291,97 @@ class SubgraphMiner:
             return score, ext_cnt, core_ratio, total_lines, sources
 
         candidates: list[SubgraphCandidate] = []
-        seen_triples: set[tuple[int, int, int]] = set()
+        seen_sets: set[tuple[int, ...]] = set()
+        max_chain_cands = limit * 40
 
-        # 1. DIRECTED_3CHAIN & CONVERGENT_TRIANGLE: A --(c1)--> B --(c2)--> C across 3 distinct domains
+        # 1. General K-hop directed chains & cycles across K pairwise-distinct domains
+        def dfs_chain(
+            path_tids: list[int],
+            path_doms: list[str],
+            path_bridges: list[str],
+        ) -> None:
+            if len(candidates) >= max_chain_cands:
+                return
+            if len(path_tids) == hops:
+                key = tuple(sorted(path_tids))
+                if key in seen_sets:
+                    return
+                seen_sets.add(key)
+                first_id, last_id = path_tids[0], path_tids[-1]
+                shared_ends = sorted(
+                    ((concl_map[first_id] | prem_map[first_id]) & (concl_map[last_id] | prem_map[last_id]) & valid_bridges)
+                    - set(path_bridges)
+                )
+                if hops >= 3 and shared_ends:
+                    pattern = "CONVERGENT_TRIANGLE" if hops == 3 else f"CONVERGENT_CYCLE_{hops}"
+                    eliminated = [*path_bridges, shared_ends[0]]
+                    bonus = 1.45
+                else:
+                    pattern = f"DIRECTED_{hops}CHAIN"
+                    eliminated = list(path_bridges)
+                    bonus = 1.0 + 0.1 * max(0, hops - 3)
+
+                sc, ext_cnt, core_ratio, total_lines, sources = score_subgraph(
+                    tuple(path_tids), eliminated, bonus
+                )
+                node_list = []
+                for idx, tid in enumerate(path_tids):
+                    if idx == 0:
+                        rlabel = "N1 (producer)"
+                    elif idx == len(path_tids) - 1:
+                        rlabel = f"N{idx + 1} (consumer)"
+                    else:
+                        rlabel = f"N{idx + 1} (bridge)"
+                    node_list.append(make_node(tid, rlabel))
+
+                candidates.append(
+                    SubgraphCandidate(
+                        score=sc,
+                        pattern=pattern,
+                        domains=list(path_doms),
+                        sources=sources,
+                        eliminated_concepts=eliminated,
+                        hole_hint="",
+                        external_concept_count=ext_cnt,
+                        core_ratio=core_ratio,
+                        total_proof_lines=total_lines,
+                        nodes=node_list,
+                    )
+                )
+                return
+
+            cur_tid = path_tids[-1]
+            out_bridges = [c for c in (concl_map[cur_tid] & valid_bridges) if c not in path_bridges]
+            for c_next in out_bridges[:3]:
+                for nxt_tid in consumers[c_next][:4]:
+                    nxt_dom = thm_meta[nxt_tid][0]
+                    if nxt_tid in path_tids or nxt_dom in path_doms:
+                        continue
+                    dfs_chain(
+                        [*path_tids, nxt_tid],
+                        [*path_doms, nxt_dom],
+                        [*path_bridges, c_next],
+                    )
+                    if len(candidates) >= max_chain_cands:
+                        return
+
         for c1 in sorted(valid_bridges, key=lambda x: -idf(x)):
-            for b_id in consumers[c1]:
-                d2 = thm_meta[b_id][0]
-                out_b = [c2 for c2 in (concl_map[b_id] & valid_bridges) if c2 != c1]
-                if not out_b:
-                    continue
-                a_cands = [a for a in producers[c1] if thm_meta[a][0] != d2][:4]
-                if not a_cands:
-                    continue
-                for c2 in out_b[:3]:
-                    c_cands = [c for c in consumers[c2] if thm_meta[c][0] != d2][:4]
-                    for a_id in a_cands:
-                        d1 = thm_meta[a_id][0]
-                        for c_id in c_cands:
-                            d3 = thm_meta[c_id][0]
-                            if d3 == d1 or a_id == c_id:
-                                continue
-                            key = tuple(sorted((a_id, b_id, c_id)))
-                            if key in seen_triples:
-                                continue
-                            seen_triples.add(key)
-
-                            shared_ac = sorted(
-                                ((concl_map[a_id] | prem_map[a_id]) & (concl_map[c_id] | prem_map[c_id]) & valid_bridges)
-                                - {c1, c2}
-                            )
-                            if shared_ac:
-                                pattern = "CONVERGENT_TRIANGLE"
-                                eliminated = [c1, c2, shared_ac[0]]
-                                bonus = 1.45
-                            else:
-                                pattern = "DIRECTED_3CHAIN"
-                                eliminated = [c1, c2]
-                                bonus = 1.0
-
-                            sc, ext_cnt, core_ratio, total_lines, sources = score_subgraph(
-                                (a_id, b_id, c_id), eliminated, bonus
-                            )
-                            candidates.append(
-                                SubgraphCandidate(
-                                    score=sc,
-                                    pattern=pattern,
-                                    domains=[d1, d2, d3],
-                                    sources=sources,
-                                    eliminated_concepts=eliminated,
-                                    hole_hint="",
-                                    external_concept_count=ext_cnt,
-                                    core_ratio=core_ratio,
-                                    total_proof_lines=total_lines,
-                                    nodes=[
-                                        make_node(a_id, "A (producer)"),
-                                        make_node(b_id, "B (bridge)"),
-                                        make_node(c_id, "C (consumer)"),
-                                    ],
-                                )
-                            )
-                            if len(candidates) >= limit * 40:
-                                break
-                        if len(candidates) >= limit * 40:
-                            break
-                    if len(candidates) >= limit * 40:
-                        break
-                if len(candidates) >= limit * 40:
-                    break
-            if len(candidates) >= limit * 40:
+            if len(candidates) >= max_chain_cands:
                 break
+            for a_id in producers[c1][:4]:
+                d1 = thm_meta[a_id][0]
+                for b_id in consumers[c1][:4]:
+                    d2 = thm_meta[b_id][0]
+                    if b_id == a_id or d2 == d1:
+                        continue
+                    dfs_chain([a_id, b_id], [d1, d2], [c1])
+                    if len(candidates) >= max_chain_cands:
+                        break
+                if len(candidates) >= max_chain_cands:
+                    break
 
         # 2. ONE_HOLE_BRIDGE: A produces c1, C consumes c2 (same namespace family as c1, no direct c1->c2 theorem),
-        #    while B bridges another concept of C from a 3rd domain.
+        #    then extends up to `hops` distinct domains.
         direct_pairs: set[tuple[str, str]] = set()
         for tid in thm_meta:
             for p in prem_map[tid] & valid_bridges:
@@ -389,44 +412,57 @@ class SubgraphMiner:
                     a_id = producers[c1][0]
                     d1 = thm_meta[a_id][0]
                     for c_id in consumers[c2][:3]:
-                        d3 = thm_meta[c_id][0]
-                        if d3 == d1:
+                        d2 = thm_meta[c_id][0]
+                        if d2 == d1 or c_id == a_id:
                             continue
-                        # Find a 3rd-domain theorem B sharing a rare concept with C (or A)
-                        c_other = [x for x in (concl_map[c_id] & valid_bridges) if x not in (c1, c2)]
-                        if not c_other:
+                        # Greedily extend from c_id to reach `hops` distinct domains
+                        h_tids = [a_id, c_id]
+                        h_doms = [d1, d2]
+                        h_elim = [c1, c2]
+                        cur = c_id
+                        while len(h_tids) < hops:
+                            ext_cs = [x for x in (concl_map[cur] & valid_bridges) if x not in h_elim]
+                            nxt = None
+                            nxt_c = None
+                            for xc in ext_cs:
+                                cands_b = [b for b in consumers[xc] if b not in h_tids and thm_meta[b][0] not in h_doms]
+                                if cands_b:
+                                    nxt = cands_b[0]
+                                    nxt_c = xc
+                                    break
+                            if nxt is None or nxt_c is None:
+                                break
+                            h_tids.append(nxt)
+                            h_doms.append(thm_meta[nxt][0])
+                            h_elim.append(nxt_c)
+                            cur = nxt
+                        if len(h_tids) < hops:
                             continue
-                        c3 = c_other[0]
-                        b_cands = [b for b in consumers[c3] if thm_meta[b][0] not in (d1, d3)]
-                        if not b_cands:
+                        key = tuple(sorted(h_tids))
+                        if key in seen_sets:
                             continue
-                        b_id = b_cands[0]
-                        d2 = thm_meta[b_id][0]
-                        key = tuple(sorted((a_id, b_id, c_id)))
-                        if key in seen_triples:
-                            continue
-                        seen_triples.add(key)
+                        seen_sets.add(key)
 
-                        eliminated = [c1, c2, c3]
                         sc, ext_cnt, core_ratio, total_lines, sources = score_subgraph(
-                            (a_id, b_id, c_id), eliminated, 1.25
+                            tuple(h_tids), h_elim, 1.25
                         )
+                        node_list = [
+                            make_node(h_tids[0], "N1 (produces left of hole)"),
+                            make_node(h_tids[1], "N2 (consumes right of hole)"),
+                            *[make_node(t, f"N{k + 3} (domain extension)") for k, t in enumerate(h_tids[2:])],
+                        ]
                         candidates.append(
                             SubgraphCandidate(
                                 score=sc,
                                 pattern="ONE_HOLE_BRIDGE",
-                                domains=[d1, d3, d2],
+                                domains=h_doms,
                                 sources=sources,
-                                eliminated_concepts=eliminated,
+                                eliminated_concepts=h_elim,
                                 hole_hint=f"Missing bridge in `{ns}`: `{c1}` ==> `{c2}`",
                                 external_concept_count=ext_cnt,
                                 core_ratio=core_ratio,
                                 total_proof_lines=total_lines,
-                                nodes=[
-                                    make_node(a_id, "A (produces left of hole)"),
-                                    make_node(c_id, "C (consumes right of hole)"),
-                                    make_node(b_id, "B (3rd-domain extension)"),
-                                ],
+                                nodes=node_list,
                             )
                         )
                         hole_count += 1

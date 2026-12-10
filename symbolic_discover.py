@@ -183,6 +183,7 @@ def cmd_subgraph_mine(args: argparse.Namespace) -> None:
     items = miner.mine(
         min_proof_lines=args.min_proof_lines,
         max_df=args.max_df,
+        hops=args.hops,
         limit=args.limit,
         jitter=args.jitter,
         seed=args.seed,
@@ -192,7 +193,7 @@ def cmd_subgraph_mine(args: argparse.Namespace) -> None:
     )
     out_path = Path(args.out)
     miner.save_jsonl(items, out_path)
-    print(f"Mined {len(items)} K=3 cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
+    print(f"Mined {len(items)} K={args.hops} cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
 
     for idx, c in enumerate(items[: args.show], 1):
         dom_str = " × ".join(c.domains)
@@ -329,11 +330,12 @@ def main() -> None:
     p_mc.add_argument("--all-roles", action="store_true", help="Include non-complementary role pairs")
     p_mc.set_defaults(func=cmd_main_collide)
 
-    p_sg = sub.add_parser("subgraph-mine", help="Mine K=3 cross-domain directed subgraphs and 1-hole bridges")
+    p_sg = sub.add_parser("subgraph-mine", help="Mine K-hop cross-domain directed subgraphs and 1-hole bridges")
     p_sg.add_argument("--db", default=str(DEFAULT_MAIN_DB))
     p_sg.add_argument("--out", default=str(DEFAULT_SUBGRAPH_OUT))
     p_sg.add_argument("--min-proof-lines", type=int, default=12)
     p_sg.add_argument("--max-df", type=int, default=50)
+    p_sg.add_argument("--hops", type=int, default=3, help="Number of distinct-domain theorem nodes K (2..6, default 3)")
     p_sg.add_argument("--limit", type=int, default=30)
     p_sg.add_argument("--show", type=int, default=8)
     p_sg.add_argument("--jitter", type=float, default=0.0, help="Random multiplicative score noise in [0, 0.95] for run-to-run diversity")

@@ -69,6 +69,11 @@ class SubgraphMinerTests(unittest.TestCase):
             self.assertTrue(patterns & {"DIRECTED_3CHAIN", "CONVERGENT_TRIANGLE"})
             self.assertTrue(all(len(set(c.domains)) == 3 for c in cands))
 
+            # Verify configurable hops=4 finds 4-domain directed chains/cycles
+            cands4 = miner.mine(min_proof_lines=10, max_df=20, min_df=2, hops=4, limit=10)
+            self.assertTrue(cands4)
+            self.assertTrue(all(len(set(c.domains)) == 4 for c in cands4))
+
             # Verify explored_file records and skips previously surfaced top candidates
             explored = Path(td) / "explored.txt"
             first_run = miner.mine(
