@@ -351,7 +351,7 @@ class SubgraphMiner:
                 return
 
             cur_tid = path_tids[-1]
-            out_bridges = [c for c in (concl_map[cur_tid] & valid_bridges) if c not in path_bridges]
+            out_bridges = sorted(c for c in (concl_map[cur_tid] & valid_bridges) if c not in path_bridges)
             for c_next in out_bridges[:3]:
                 for nxt_tid in consumers[c_next][:4]:
                     nxt_dom = thm_meta[nxt_tid][0]
@@ -390,12 +390,13 @@ class SubgraphMiner:
                         direct_pairs.add((p, q))
 
         by_namespace: dict[str, list[str]] = defaultdict(list)
-        for c in valid_bridges:
+        for c in sorted(valid_bridges):
             if "." in c:
                 by_namespace[c.split(".")[0]].append(c)
 
         hole_count = 0
-        for ns, cs in by_namespace.items():
+        for ns in sorted(by_namespace):
+            cs = by_namespace[ns]
             if len(cs) < 2 or len(cs) > 40:
                 continue
             cs_sorted = sorted(cs, key=lambda x: -idf(x))[:10]
@@ -421,7 +422,7 @@ class SubgraphMiner:
                         h_elim = [c1, c2]
                         cur = c_id
                         while len(h_tids) < hops:
-                            ext_cs = [x for x in (concl_map[cur] & valid_bridges) if x not in h_elim]
+                            ext_cs = sorted(x for x in (concl_map[cur] & valid_bridges) if x not in h_elim)
                             nxt = None
                             nxt_c = None
                             for xc in ext_cs:
