@@ -201,23 +201,28 @@ def _pick_hops(hops: int, hops_weights: str | None, seed: int | None) -> int:
 
 
 def cmd_subgraph_mine(args: argparse.Namespace) -> None:
+    import random
+
+    effective_seed = args.seed if args.seed is not None else random.SystemRandom().randrange(1, 2**31 - 1)
     miner = SubgraphMiner(Path(args.db))
-    explored_path = Path(args.explored_file) if args.explored_file else None
-    chosen_hops = _pick_hops(args.hops, args.hops_weights, args.seed)
+    explored_path = None if args.ignore_explored else (Path(args.explored_file) if args.explored_file else None)
+    chosen_hops = _pick_hops(args.hops, args.hops_weights, effective_seed)
     items = miner.mine(
         min_proof_lines=args.min_proof_lines,
         max_df=args.max_df,
         hops=chosen_hops,
         limit=args.limit,
         jitter=args.jitter,
-        seed=args.seed,
+        seed=effective_seed,
         domain_filter=args.domain,
         explored_file=explored_path,
         record_top=args.show if explored_path else 0,
     )
     out_path = Path(args.out)
     miner.save_jsonl(items, out_path)
-    print(f"Mined {len(items)} K={chosen_hops} cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
+    print(
+        f"Seed: {effective_seed} | Mined {len(items)} K={chosen_hops} cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n"
+    )
 
     for idx, c in enumerate(items[: args.show], 1):
         dom_str = " × ".join(c.domains)
@@ -368,7 +373,8 @@ def main() -> None:
     p_sg.add_argument("--limit", type=int, default=30)
     p_sg.add_argument("--show", type=int, default=8)
     p_sg.add_argument("--jitter", type=float, default=0.0, help="Random multiplicative score noise in [0, 0.95] for run-to-run diversity")
-    p_sg.add_argument("--seed", type=int, default=None, help="Optional RNG seed when --jitter > 0")
+    p_sg.add_argument("--seed", type=int, default=None, help="Optional RNG seed for exact replay (auto-generated and printed if omitted)")
+    p_sg.add_argument("--ignore-explored", action="store_true", help="Ignore explored-file history (useful when replaying a --seed)")
     p_sg.add_argument("--domain", default=None, help="Optional domain filter (require at least one node in this domain)")
     p_sg.add_argument("--explored-file", default=None, help="Optional path to record/skip previously surfaced subgraph fingerprints")
     p_sg.set_defaults(func=cmd_subgraph_mine)
