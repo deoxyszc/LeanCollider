@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+from src.application.symbolic.candidate_meta import load_candidate_meta
 from src.application.symbolic.cut_synthesizer import CutSynthesizer
 from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
@@ -10,6 +11,7 @@ from src.application.symbolic.indexer import MathlibIndexer
 from src.application.symbolic.main_theorem_miner import MainTheoremMiner
 from src.application.symbolic.novelty_checker import NoveltyChecker
 from src.application.symbolic.roundtrip_miner import RoundTripMiner
+from src.application.symbolic.subgraph_miner import SubgraphMiner
 
 DEFAULT_MATHLIB = Path("data/mathlib4")
 DEFAULT_DB = Path("data/mathlib_index.db")
@@ -22,6 +24,7 @@ DEFAULT_FRONTIER_DB = Path("data/frontier_index.db")
 DEFAULT_FRONTIER_OUT = Path("data/frontier_matches.jsonl")
 DEFAULT_MAIN_DB = Path("data/main_theorems.db")
 DEFAULT_MAIN_OUT = Path("data/main_collisions.jsonl")
+DEFAULT_SUBGRAPH_OUT = Path("data/subgraph_candidates.jsonl")
 
 
 def cmd_index(args: argparse.Namespace) -> None:
@@ -173,10 +176,42 @@ def cmd_main_collide(args: argparse.Namespace) -> None:
         print(f"       {c.sig_b[:170]}\n")
 
 
+def cmd_subgraph_mine(args: argparse.Namespace) -> None:
+    miner = SubgraphMiner(Path(args.db))
+    items = miner.mine(
+        min_proof_lines=args.min_proof_lines,
+        max_df=args.max_df,
+        limit=args.limit,
+    )
+    out_path = Path(args.out)
+    miner.save_jsonl(items, out_path)
+    print(f"Mined {len(items)} K=3 cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
+
+    for idx, c in enumerate(items[: args.show], 1):
+        dom_str = " × ".join(c.domains)
+        print(
+            f"[{idx:02d}] Score={c.score} | [{c.pattern}] {dom_str} "
+            f"| depth={c.total_proof_lines}L | ext_concepts={c.external_concept_count}"
+        )
+        print(f"     Eliminated: {c.eliminated_concepts}")
+        if c.hole_hint:
+            print(f"     HOLE      : {c.hole_hint}")
+        for node in c.nodes:
+            print(f"     - {node['role']} [{node['domain']}] ({node['file']} :: {node['name']}, {node['proof_lines']}L)")
+            print(f"         {node['signature']}")
+        print()
+
+
 def cmd_check_novelty(args: argparse.Namespace) -> None:
+    terms = list(args.term or [])
+    if not terms and args.meta_file:
+        terms, _ = load_candidate_meta(Path(args.meta_file), min_groups=1)
+    if not terms:
+        raise SystemExit("error: provide at least one --term or --meta-file")
+
     checker = NoveltyChecker()
     report = checker.check(
-        args.term,
+        terms,
         max_results=args.max_results,
         use_cache=not args.no_cache,
         openalex_only=args.openalex_only,
@@ -268,12 +303,24 @@ def main() -> None:
     p_mc.add_argument("--all-roles", action="store_true", help="Include non-complementary role pairs")
     p_mc.set_defaults(func=cmd_main_collide)
 
+    p_sg = sub.add_parser("subgraph-mine", help="Mine K=3 cross-domain directed subgraphs and 1-hole bridges")
+    p_sg.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_sg.add_argument("--out", default=str(DEFAULT_SUBGRAPH_OUT))
+    p_sg.add_argument("--min-proof-lines", type=int, default=12)
+    p_sg.add_argument("--max-df", type=int, default=50)
+    p_sg.add_argument("--limit", type=int, default=30)
+    p_sg.add_argument("--show", type=int, default=8)
+    p_sg.set_defaults(func=cmd_subgraph_mine)
+
     p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
     p_nv.add_argument(
         "--term",
         action="append",
-        required=True,
         help="Concept group (comma-separated synonyms, repeat --term for AND)",
+    )
+    p_nv.add_argument(
+        "--meta-file",
+        help="Path to structured candidate_meta.json containing `novelty_terms`",
     )
     p_nv.add_argument("--max-results", type=int, default=4)
     p_nv.add_argument("--no-cache", action="store_true")
