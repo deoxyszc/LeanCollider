@@ -1,0 +1,67 @@
+name: Build & Publish Graph Index
+
+on:
+  schedule:
+    # Weekly on Sunday 02:00 UTC
+    - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Shallow-clone upstream Lean 4 corpora
+        run: |
+          mkdir -p data
+          git clone --depth 1 https://github.com/leanprover-community/mathlib4.git data/mathlib4
+          git clone --depth 1 https://github.com/google-deepmind/formal-papers.git data/formal-papers
+          git clone --depth 1 https://github.com/google-deepmind/formal-conjectures.git data/formal-conjectures
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/lsernau/grh-lean.git data/grh-lean
+          git -C data/grh-lean sparse-checkout set grh-compact
+
+      - name: Build SQLite graph indexes (0-compile pure Python)
+        run: |
+          python3 symbolic_discover.py index
+          python3 symbolic_discover.py main-index
+          python3 symbolic_discover.py frontier-index
+          python3 symbolic_discover.py refresh-core
+          python3 symbolic_discover.py ingest --source grh-compact --root data/grh-lean/grh-compact/src
+          if [ -d discoveries ]; then
+            python3 symbolic_discover.py ingest --source discoveries --root discoveries
+          fi
+          if [ -d lib_patches ]; then
+            python3 symbolic_discover.py ingest --source lib-patches --root lib_patches
+          fi
+
+      - name: Smoke-test subgraph-mine on fresh index
+        run: python3 symbolic_discover.py subgraph-mine --hops 3 --jitter 0.25 --seed 42 --show 3
+
+      - name: Compress and publish rolling Release (graph-index-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p dist
+          gzip -9 -c data/main_theorems.db > dist/main_theorems.db.gz
+          gzip -9 -c data/mathlib_index.db > dist/mathlib_index.db.gz
+          gzip -9 -c data/frontier_index.db > dist/frontier_index.db.gz
+          ls -lh dist/
+
+          NOTES="Auto-built SQLite graph indexes from latest Mathlib 4, DeepMind PaperLib, FormalConjectures, grh-compact, discoveries, and lib_patches ($(date -u +'%Y-%m-%d %H:%M UTC'))."
+          if gh release view graph-index-latest >/dev/null 2>&1; then
+            gh release upload graph-index-latest dist/*.gz --clobber
+            gh release edit graph-index-latest --notes "$NOTES"
+          else
+            gh release create graph-index-latest dist/*.gz \
+              --title "Latest Prebuilt Graph Indexes" \
+              --notes "$NOTES"
+          fi
