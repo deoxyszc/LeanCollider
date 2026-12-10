@@ -177,13 +177,37 @@ def cmd_main_collide(args: argparse.Namespace) -> None:
         print(f"       {c.sig_b[:170]}\n")
 
 
+def _pick_hops(hops: int, hops_weights: str | None, seed: int | None) -> int:
+    if not hops_weights:
+        return hops
+    import random
+
+    choices: list[int] = []
+    weights: list[float] = []
+    for part in hops_weights.split(","):
+        part = part.strip()
+        if not part or ":" not in part:
+            continue
+        k_str, w_str = part.split(":", 1)
+        k_val = int(k_str.strip())
+        w_val = float(w_str.strip())
+        if 2 <= k_val <= 6 and w_val > 0:
+            choices.append(k_val)
+            weights.append(w_val)
+    if not choices:
+        return hops
+    rng = random.Random(seed)
+    return rng.choices(choices, weights=weights, k=1)[0]
+
+
 def cmd_subgraph_mine(args: argparse.Namespace) -> None:
     miner = SubgraphMiner(Path(args.db))
     explored_path = Path(args.explored_file) if args.explored_file else None
+    chosen_hops = _pick_hops(args.hops, args.hops_weights, args.seed)
     items = miner.mine(
         min_proof_lines=args.min_proof_lines,
         max_df=args.max_df,
-        hops=args.hops,
+        hops=chosen_hops,
         limit=args.limit,
         jitter=args.jitter,
         seed=args.seed,
@@ -193,7 +217,7 @@ def cmd_subgraph_mine(args: argparse.Namespace) -> None:
     )
     out_path = Path(args.out)
     miner.save_jsonl(items, out_path)
-    print(f"Mined {len(items)} K={args.hops} cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
+    print(f"Mined {len(items)} K={chosen_hops} cross-domain directed subgraphs & 1-hole bridges -> {out_path}\n")
 
     for idx, c in enumerate(items[: args.show], 1):
         dom_str = " × ".join(c.domains)
@@ -336,6 +360,11 @@ def main() -> None:
     p_sg.add_argument("--min-proof-lines", type=int, default=12)
     p_sg.add_argument("--max-df", type=int, default=50)
     p_sg.add_argument("--hops", type=int, default=3, help="Number of distinct-domain theorem nodes K (2..6, default 3)")
+    p_sg.add_argument(
+        "--hops-weights",
+        default=None,
+        help="Optional weighted random K distribution, e.g. '2:0.05,3:0.55,4:0.30,5:0.10' (overrides --hops)",
+    )
     p_sg.add_argument("--limit", type=int, default=30)
     p_sg.add_argument("--show", type=int, default=8)
     p_sg.add_argument("--jitter", type=float, default=0.0, help="Random multiplicative score noise in [0, 0.95] for run-to-run diversity")
