@@ -15,6 +15,7 @@
 | [DEMO-001](#demo-001) | `DEMO` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
 | [D-001](#d-001) | `Tier B` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
 | [D-002](#d-002) | `Tier B` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
+| [D-003](#d-003) | `Tier B` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
 
 ---
 
@@ -50,3 +51,14 @@
 - **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，含非退化顶层 `example`（$r=1, k=2, \lambda=1/3$ 正系数恰在 4、5、6 且均值范围为 $(4,6)$；$\lambda=2$ 时第 5 个斯特林数为 $-30$；$\lambda=1/2$ 与 $\lambda=1$ 分别验证单项和零级数边界）
 - **文献查重**：精准 OpenAlex 查重结果极稀疏（`SPARSE_INTERSECTION`）：① `(truncated degenerate Stirling) AND (nonnegative OR sign change OR positive coefficients OR probability distribution)` 仅 **5 命中**，最近相关为 *Study on $r$-truncated degenerate Stirling numbers of the second kind* (2022, `doi:10.1515/math-2022-0535`) 及 *Some results on $r$-truncated degenerate Poisson random variables* (2022, `doi:10.1142/s0218348x22401922`)，均未见任意 $k$ 的负系数障碍与上述双向分类；② `(degenerate Stirling) AND (Pringsheim OR power series distribution)` 仅 **1 篇无关日文文献（有效命中 0）**。
 - **审稿评语**：`Tier B`；任意截断、任意正整数次幂下的非整数倒数情形，都需要证明取幂不消除负侧奇点，才能用 Vivanti–Pringsheim 定理推出负系数；这补上原库的展开与低阶系数为零结论所没有的必要性，给出有真实边界的分类，实质增量不依赖附带均值公式。
+
+---
+
+### <a id="d-003"></a>D-003 · `Tier B` — 偏序序多面体上坐标差奇异积分的精确可积判据
+- **自然语言表述（中文）**：在有限偏序的序多面体上，坐标取 0 到 1 之间并随偏序严格递减。给各坐标的 beta 权重乘上可比较坐标差的负 $s$ 次幂后，积分有限，当且仅当 $s$ 严格小于两元素间的元素数（含端点）减一；并且每个非空上集的 $a$ 权重和、每个非空下集的 $b$ 权重和，都严格超过对应门槛：包含两个指定元素时门槛为 $s$，否则为 $0$。上集和下集分别是向上、向下封闭的集合。
+- **Informal Statement (English)**：On a finite poset's order polytope (coordinates in $(0,1)$ strictly decreasing along the order), a beta-weighted density with one inverse-power gap between comparable coordinates is integrable exactly when the gap exponent is below the size of the poset interval minus one, and the $a$-weight sums on nonempty upper sets and the $b$-weight sums on nonempty lower sets exceed the exponent for sets containing both elements and exceed zero otherwise.
+- **Lean 代码**：[D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) — `PosetDifferenceIntegral.integrableOn_orderPolytope_with_difference_iff`
+- **组合来源**：`PaperLib.NumberTheory.MultipleZeta.PosetIntegral` 的序多面体积分 × 有限偏序的线性扩张分室与间隙变量幂次估计 × 区间内部碰撞和上/下集端点缩放盒的充要性论证；相较原库/L002 的纯端点权重判据，新增了坐标差奇性与端点权重之间的精确竞争分类。
+- **内核验证**：PaperLib / Lean `v4.36.0`；0 `sorry`，3 个顶层非退化 `example`；主定理传递公理仅 `[propext, Classical.choice, Quot.sound]`，无禁用公理。验证报告 `branch-verify-b1-c0a031d06f`：编译与公理审计均通过。
+- **文献查重**：OpenAlex 专门组合 `(order polytope OR poset polytope) AND (coordinate difference OR diagonal singularity OR power counting) AND (Lebesgue integrability OR critical integrability exponent)` 为 0 命中；验证报告显示 OpenAlex 0 命中。一般幂次收敛有 Euler–Mellin 理论先例（[arXiv:1103.6273](https://arxiv.org/abs/1103.6273)），此处不主张文献首创。
+- **审稿评语**：批准为 `Tier B`。非平凡新增量是将纯端点权重条件扩展为任意有限偏序上、含一处坐标差奇性的尖锐充要刻画，显式捕捉内部碰撞与端点权重的竞争，而非把既有定理作类型拼接。三元素链中单位权重时 $s=3/2$ 可积而 $s=2$ 发散；取 $a=1/3,b=1$ 时 $s=1$ 已因端点权重不足而发散，展示了两类阈值各自的作用。
