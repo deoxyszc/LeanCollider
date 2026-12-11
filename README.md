@@ -1,57 +1,104 @@
 # LeanCollider
 
-基于 `auto-res/LeanConjecturer` 深度重构的**跨领域 Lean 4 自动数学发现引擎（形式化定理对撞机）**。
+基于 `auto-res/LeanConjecturer` 深度重构的**前向（Forward）跨领域 Lean 4 自动数学发现引擎**。
 
-核心范式是以 **纯代码图谱分析（0 token）+ Lean 4 内核严格验真 + 免费文献查重 + 强模型冷面分级审稿** 为主线，从百万级形式化数学代码库（Mathlib 4、DeepMind `PaperLib`、`FormalConjectures` 及社区最新 Lean 证明库）中，通过**有向子图组合、1-Hole 填坑与消元压缩**，挖掘陈述简短、具备实质新数学增量的跨领域定理。
+与传统“先拍大猜想、再倒推找证明”的范式相反，LeanCollider 立足于数十万条已验证的形式化定理地基（Mathlib 4、DeepMind `PaperLib`、`FormalConjectures`、`grh-compact` 及自产定理），通过 **0-token 结构化数学图谱查询 Skill + 分模块 `.olean` 增量构造 + Lean 4 传递公理审计 + 免费文献查重 + 10 分制多轨审稿**，让新定理、新结构与高价值开放猜想从底层证明中逐代前向生长出来。
 
-> 成果按三轨严格分流沉淀：
-> - **正式新发现（`Tier S / A / B`）**：[DISCOVERIES.md](./DISCOVERIES.md) 及 [discoveries/](./discoveries/)（0 `sorry` + 传递公理审计 + 非退化 `example`）
-> - **形式化库补全（`Lib`）**：[lib_patches/](./lib_patches/)（补齐上游库缺口并回灌图谱，不写入发现榜）
-> - **开放猜想（`Conjecture`）**：[CONJECTURES.md](./CONJECTURES.md)（极简未证硬骨头，陈述过类型检查并附具体小例子验证，不回灌已证图谱）
+> **三轨成果沉淀（索引表 + 独立详情页分离）**：
+> - **正式新发现（`Tier S++ / S+ / S / A / B`）**：[DISCOVERIES.md](./DISCOVERIES.md) 及 [discoveries/](./discoveries/)（0 `sorry` + 传递公理审计 + 非退化 `example`；含多文件目录打包）
+> - **形式化库补全（`Lib`）**：[lib_patches/](./lib_patches/)（补齐上游库缺口并静默回灌图谱，不写入发现榜）
+> - **开放猜想（`C-Tier S++ / S+ / S / A / B`）**：[CONJECTURES.md](./CONJECTURES.md) 及 [conjectures/](./conjectures/)（仅在可补基础设施完备、卡在真正数学瓶颈时准入；须过类型检查、附具体 `example` 与反例压测，绝不回灌已证图谱）
 
 ---
 
-## 核心工作流
+## 两套核心工作流
 
-1. **图谱基座与多仓库增量吸收（0 token）**
-   - 将 Mathlib、`PaperLib` 以及外部新证明库（如 `grh-compact`、本地 `discoveries/`）解析为**有向接口图（前提概念 → 结论概念）**，同时索引 `def`/`structure`/`class`/`abbrev` 定义表与 Mathlib 核心基础概念表（`core_concepts`）。
+### 工作流 A：跨领域探索发现流（Explore & Discover）
+
+从 27 万+ 定理图谱中按 $K$-Hop 跨领域有向子图与 1-Hole 断口抽样，经导师排雷动态扇出 0–3 路并行攻关、横向 PK 审稿并三轨回灌：
+
+```mermaid
+flowchart LR
+    DB[(270k+ SQLite 图谱基座<br/>Mathlib / PaperLib / grh-compact)] -->|0-token K-Hop / 1-Hole| Pool[候选子图池]
+    Pool --> Advisor[数学导师 Advisor<br/>挂载 math-graph-query Skill<br/>排雷 + 选题 + 开题蓝图]
+    Advisor -->|0 路值得做| Stop0([提前止损结案])
+    Advisor -->|动态扇出 1~3 路| Prover[多路并行证明者<br/>分模块 Helper*.olean 增量编译]
+    Prover --> Verifier[硬门禁验证器 0-token<br/>传递公理审计 + 非退化 example + OpenAlex 查重]
+    Verifier -->|未通过| Prover
+    Verifier -->|通过| Referee[冷面审稿人 Referee<br/>10 分制 4 维打分 + 横向 PK]
+    Referee -->|不达标| Reject([拒绝结案])
+    Referee -->|批准分流| Archivist[归档员 Archivist<br/>生成详情页 + git push]
+    Archivist -->|Tier S/A/B & Lib 回灌| DB
+    Archivist -->|Conjecture 不回灌| Conj[(CONJECTURES.md)]
+```
+
+### 工作流 B：定向螺旋强化流（Cyclic Strengthening）
+
+围绕已有发现（如 `L002 → D003 (6.5) → D004 (7.8) → ...`），由导师自主判断可否升级及合理步幅，每轮聚焦 1 个稳妥可落地的核心台阶，过审即落袋归档，满足进步门槛自动进入下一轮螺旋爬坡：
+
+```mermaid
+flowchart LR
+    Seed[已有基准定理<br/>如 discoveries/D004_.../] --> Advisor[数学导师 Advisor<br/>主动调用 math-graph-query Skill<br/>自主判断能否升级与步幅]
+    Advisor -->|已触顶 / 无空间| StopA([优雅结案])
+    Advisor -->|单轮稳妥蓝图| Prover[主力证明者 Prover<br/>复用旧版 .olean + 分模块增量编译]
+    Prover --> Verifier[硬门禁验证器 0-token<br/>传递公理 + example + OpenAlex]
+    Verifier -->|未通过| Prover
+    Verifier -->|通过| Referee[冷面审稿人 Referee<br/>对照上一轮 10 分制 4 维打分]
+    Referee -->|重复或无新意| StopR([不入库并终止])
+    Referee -->|不重复即入库| Archivist[归档员 Archivist<br/>独立详情页 + ingest 回灌 + git push]
+    Archivist --> Gate{净涨 >= +0.3 分<br/>且未达 Tier S 且未超轮数上限?}
+    Gate -->|是：携带新路径进入下一轮| Advisor
+    Gate -->|否：已达 Tier S / 触顶 / 达上限| Done([凯旋 / 触顶结案])
+```
+
+---
+
+## 核心能力亮点
+
+1. **结构化数学图谱查询引擎 & Agent Skill（全面超越 `grep`）**
+   - 提供 [graph_query.py](./src/application/symbolic/graph_query.py) 与标准 Agent Skill [.github/skills/math-graph-query/SKILL.md](./.github/skills/math-graph-query/SKILL.md)，支持按**前提 vs 结论分离**、**逻辑形态（`↔` vs 单向 `→`）**、**证明深度（`proof_lines`）**毫秒级查询 27 万+ 定理：
+     - `query upgrade-targets`：一键扫出全库仅有单向充分性、缺少 `_iff` 的硬核半成品主定理；
+     - `query search`：按 `--premise` / `--conclusion` / `--shape` / `--min-lines` 组合检索；
+     - `query module-profile` / `query bridge` / `query defs` / `query concept-stats`：模块全息透视、跨模块零重叠桥接分析、纯定义速查与泛词排雷。
 2. **$K$-Hop 跨领域有向子图与 1-Hole 断口挖掘（0 token）**
-   - 使用有界 DFS 跨 $K \in [2, 6]$ 个不同学科搜索有向消元链（`DIRECTED_{K}CHAIN`）、闭环（`CONVERGENT_CYCLE_{K}`）及缺失 1 条边的断口（`ONE_HOLE_BRIDGE`），并过滤 `Fin.*`/`List.*` 等纯下标容器噪声；
-   - 按**压缩比**（证明总深度 × 平均桥接稀有度 × 外部基础概念占比 × 跨仓库加权 / 外部概念数）排序，支持加权随机跳数（`--hops-weights`）、全矿区随机入口洗牌、软衰减冷却（`--explored-file`）以及 100% 跨进程确定性 `--seed` 回放。
-3. **LLM 缝合、消元压缩与传递公理审计**
-   - LLM 仅针对筛出的高潜力组合填补缺失引理、消去中间脚手架，并必须提供 **0 `sorry` 的 Lean 4 证明**、至少 1 个**顶层非退化 `example`** 以及结构化查重元数据 `data/tmp/candidate_meta.json`；
-   - 由 [axiom_auditor.py](./src/application/symbolic/axiom_auditor.py) 自动对所有公有定理执行 `#print axioms` **递归穿透所有外部库依赖**（严格限定仅依赖 `[propext, Classical.choice, Quot.sound]`，0 `sorryAx`、0 自定义公理），并调用 OpenAlex / arXiv 免费 API 精准查重。
-4. **冷面分级审稿与三轨飞轮**
-   - 按原创数学增量严格评定 **`Tier S`** / **`Tier A`** / **`Tier B`**（写入 [DISCOVERIES.md](./DISCOVERIES.md) 并回灌图谱）、**`Lib`**（存入 `lib_patches/` 静默回灌图谱）或 **`Conjecture`**（存入 [CONJECTURES.md](./CONJECTURES.md) 留待后续挑战）。
+   - [subgraph_miner.py](./src/application/symbolic/subgraph_miner.py) 使用有界 DFS 跨 $K \in [2, 6]$ 个学科搜索有向消元链、闭环与 1-Hole 断口，过滤 `Fin.*`/`List.*` 等容器噪声，按压缩比排序，支持 `--hops-weights`、全矿区洗牌、软衰减冷却与 100% 确定性 `--seed` 回放。
+3. **分模块 `.olean` 增量编译与传递公理硬门禁**
+   - 长证明支持按逻辑分层拆出 `Helper*.lean` 并用 `lean -R "<dir>" -o` 预编 `.olean` 增量复用，大幅降低大证明迭代耗时；
+   - [axiom_auditor.py](./src/application/symbolic/axiom_auditor.py) 自动挂载 `candidate.lean` 同目录（及 `data/local_olean`）至 `LEAN_PATH`，递归穿透所有外部及本地依赖执行 `#print axioms` 审计（严格仅允许 `[propext, Classical.choice, Quot.sound]`）。
+4. **10 分制 4 维分级标尺（不膨胀对数刻度）**
+   - **已证发现**（[DISCOVERIES.md](./DISCOVERIES.md)）：`9.6–10.0` `Tier S++`（千禧年/菲尔兹级）· `9.1–9.5` `Tier S+`（四大顶刊级）· `8.5–9.0` `Tier S`（一流专业期刊研究论文级）· `7.0–8.4` `Tier A`（硕士论文主定理/短注级）· `5.0–6.9` `Tier B`（高质量小命题）；
+   - **开放猜想**（[CONJECTURES.md](./CONJECTURES.md)）：独立 4 维（可信度与实证压测 35% · 规范质量 25% · 核心瓶颈清晰度 20% · 潜在价值 20%），锚定 `C-Tier S++ / S+ / S / A / B`，严禁将“缺前置基础设施”当作猜想凑数。
 
 ---
 
 ## 快速上手（CLI：`symbolic_discover.py`）
 
-核心发现与查重 CLI [symbolic_discover.py](./symbolic_discover.py) **零第三方 Python 依赖**，直接使用 `python3` 运行：
+核心 CLI [symbolic_discover.py](./symbolic_discover.py) **零第三方 Python 依赖**，直接使用 `python3` 运行：
 
 ```bash
-# 1. 构建 / 增量更新图谱基座
+# 1. 构建 / 增量更新图谱基座（也可直接从 GitHub Releases `graph-index-latest` 下载每日云端预构建库）
 python3 symbolic_discover.py index                      # 索引本地 data/mathlib4
 python3 symbolic_discover.py main-index                 # 提纯 data/formal-papers 主定理
 python3 symbolic_discover.py refresh-core               # 同步 Mathlib 核心基础概念表
 python3 symbolic_discover.py ingest \
   --source discoveries --root discoveries               # 增量吸收外部或本地 Lean 语料
 
-# 2. K-Hop 跨领域有向子图 & 1-Hole 断口挖掘（支持加权随机跳数、确定性 --seed 回放与软冷却）
+# 2. 结构化数学图谱查询（推荐给导师/研究者替代 plain grep）
+python3 symbolic_discover.py query upgrade-targets \
+  --conclusion "IntegrableOn,Set.pi" --min-lines 20     # 零关键词直击跨模块单向升级金矿
+python3 symbolic_discover.py query search \
+  --premise "IsUpperSet|IsLowerSet" --conclusion IntegrableOn --min-lines 20
+python3 symbolic_discover.py query module-profile SelbergIntegral/Cluster --top 10
+python3 symbolic_discover.py query bridge PosetIntegral SelbergIntegral
+python3 symbolic_discover.py query defs orderPolytope
+python3 symbolic_discover.py query concept-stats IsLowerSet
+
+# 3. K-Hop 跨领域有向子图 & 1-Hole 断口挖掘（支持加权随机跳数与确定性 --seed 回放）
 python3 symbolic_discover.py subgraph-mine \
   --hops-weights "2:0.05,3:0.55,4:0.30,5:0.10" \
   --jitter 0.25 \
   --explored-file data/explored_subgraphs.txt \
   --max-df 50 --show 8
-
-# （也支持直接从 GitHub Releases 的 `graph-index-latest` 下载每日云端预构建的 SQLite 图谱压缩包）
-
-# 3. 其他经典挖掘模式（Mathlib 桥接 / 缺口 / 往返消元 / 开放猜想匹配）
-python3 symbolic_discover.py bridges --limit 20
-python3 symbolic_discover.py gaps --max-links 1 --show 12
-python3 symbolic_discover.py roundtrip --show 12
-python3 symbolic_discover.py frontier-match --min-shared 2 --max-df 200 --show 10
 
 # 4. 免费学术文献查重（OpenAlex + arXiv，支持结构化 candidate_meta.json）
 python3 symbolic_discover.py check-novelty \
@@ -72,29 +119,49 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 ```text
 LeanCollider/
 ├── symbolic_discover.py               # 零依赖统一 CLI 入口
-├── DISCOVERIES.md                     # 过审新发现总览与全宽详情卡片（Tier S/A/B）
-├── CONJECTURES.md                     # 未证开放猜想记录（陈述过类型检查 + 小例子验证）
-├── discoveries/                       # 过审正式发现源码
+├── DISCOVERIES.md                     # 过审新发现总览索引（Tier S++/S+/S/A/B）
+├── CONJECTURES.md                     # 开放猜想总览索引（C-Tier S++/S+/S/A/B）
+├── discoveries/                       # 过审正式发现源码（单文件或 Dxxx_<slug>/ 多文件包）与独立 .md 详情页
+├── conjectures/                       # 开放猜想陈述源码与独立 .md 详情页
 ├── lib_patches/                       # 形式化库补全积木（仅回灌图谱，不写发现榜）
+├── .github/
+│   ├── skills/
+│   │   └── math-graph-query/SKILL.md  # 结构化数学图谱查询 Agent Skill
+│   └── workflows/                     # CI 单测 + 每日云端构建 graph-index-latest Release
 ├── src/
 │   └── application/
 │       └── symbolic/
 │           ├── indexer.py             # Mathlib 依赖与谓词图谱索引
 │           ├── main_theorem_miner.py  # PaperLib 主定理提纯与角色分类
 │           ├── corpus_ingestor.py     # 多仓库幂等增量吸收、定义表与核心概念同步
+│           ├── graph_query.py         # 结构化数学图谱查询引擎（6 大子命令）
 │           ├── subgraph_miner.py      # K-Hop 有向子图、1-Hole 断口与压缩比排序
+│           ├── strengthen_miner.py    # 围绕目标 .lean 的上下游与近邻情报挖掘
 │           ├── frontier_miner.py      # PaperLib × FormalConjectures 开放猜想匹配
 │           ├── gap_miner.py           # Near-Miss 缺口适配器挖掘
 │           ├── roundtrip_miner.py     # 初等 → 高阶工具 → 初等往返消元
-│           ├── axiom_auditor.py       # 递归穿透外部库的 Lean 4 传递公理审计
+│           ├── axiom_auditor.py       # 递归穿透外部与本地 .olean 的传递公理审计
 │           ├── candidate_meta.py      # 结构化 candidate_meta.json 解析与泛词拦截
 │           └── novelty_checker.py     # OpenAlex / arXiv 免费共现查重
-├── .github/workflows/                 # CI 单测 + 每日云端构建 graph-index-latest Release
 ├── tests/                             # 单元测试（unittest）
 ├── data/                              # 本地语料库与 SQLite 索引（已 gitignore）
 ├── generation.py                      # [Legacy] 原版单文件/多文件猜想生成脚本
 └── problem_prepare.py                 # [Legacy] 原版单文件猜想准备脚本
 ```
+
+---
+
+## Roadmap（算力条件具备后的后续演进方向）
+
+当前版本为了在普通个人开发机上零编译门槛运行，采用纯 Python 源码级解析来索引 4.3 万+ 个 `PaperLib` 文件（本地仅需按需编译少量上游 `.olean`）。在具备高配算力或上游提供全量预编译 `.olean` 缓存后，可平滑升级以下方向：
+
+1. **Lean 4 内核级符号归一化索引（Elaborated `.olean` Indexer）**
+   - 通过 ~50 行 Lean 4 元编程直接加载全量预编译 `.olean`，提取每条定理的 `ConstantInfo.type.getUsedConstants` 与 `ConstantInfo.value.getUsedConstants`；
+   - 彻底消除源码正则中的别名分裂、语法糖漏检（如 `∫`）、声明边界与局部变量污染，使图谱检索达到 100% 编译器内核级精度，并让所有跨模块证明实现零 `lake build` 等待的秒级 `import`。
+2. **证明体底层工具共引（Proof-Body Coupling）与中层证明模式类比**
+   - 在严格排除直接/传递 `import` 依赖与共享专有子库的前提下，结合内核级 `value.getUsedConstants` 共引与硬核主定理的“去名词化证明机制卡”，系统化发掘表面符号零重合但底层招数同构的跨学科深层类比。
+3. **本地 `discoveries/` 与 `lib_patches/` 自动预编缓存（`data/local_olean/`）**
+   - 每次归档自动增量编出 `.olean`，让后续螺旋强化轮次一行 `import` 直接站到上一代发现的肩膀上。
 
 ---
 
