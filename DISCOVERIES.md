@@ -16,3 +16,4 @@
 | [D-001](./discoveries/D001_davis_complex_deletion_collapse.md) | `Tier B` | `6.1` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
 | [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `6.2` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
 | [D-003](./discoveries/D003_poset_difference_integrability.md) | `Tier B` | `6.5` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
+| [D-004](./discoveries/D004_poset_selberg_beta_integrability.md) | `Tier A` | `7.8` | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D004_poset_selberg_beta_integrability/](./discoveries/D004_poset_selberg_beta_integrability/candidate.lean) |
