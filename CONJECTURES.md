@@ -19,4 +19,4 @@
 
 | 编号（详情） | 档位 / 状态 | 综合分 | 标题 | Lean 陈述源码 |
 | :--- | :---: | :---: | :--- | :--- |
-| [DEMO-C001](./conjectures/DEMO_C001_collatz.md) | `DEMO · C-Tier S` | `9.5` | Collatz 猜想（$3n+1$ 问题，格式示例） | [DEMO_C001_collatz.lean](./conjectures/DEMO_C001_collatz.lean) |
+| [DEMO-C001](./conjectures/DEMO_C001_collatz.md) | `DEMO · C-Tier S` | `8.7` | Collatz 猜想（$3n+1$ 问题，格式示例） | [DEMO_C001_collatz.lean](./conjectures/DEMO_C001_collatz.lean) |
