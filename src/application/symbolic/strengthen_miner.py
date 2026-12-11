@@ -92,6 +92,7 @@ class StrengthenMiner:
         min_proof_lines: int = 12,
         max_df: int = 120,
         per_direction: int = 6,
+        per_concept_cap: int = 3,
     ) -> dict[str, object]:
         profile = extract_target_profile(target_file)
         t_prem = set(profile["premise_concepts"])
@@ -202,11 +203,17 @@ class StrengthenMiner:
         for direction in ("UPSTREAM", "DOWNSTREAM", "SHARED_NEIGHBOR", "OPEN_CONJECTURE"):
             items = sorted(buckets[direction], key=lambda h: (-h.score, h.name))
             seen_files: Counter[str] = Counter()
+            seen_primary_concept: Counter[str] = Counter()
             picked = 0
             for item in items:
                 if seen_files[item.file] >= 2:
                     continue
+                primary = item.shared_concepts[0] if len(item.shared_concepts) == 1 else ""
+                if primary and per_concept_cap > 0 and seen_primary_concept[primary] >= per_concept_cap:
+                    continue
                 seen_files[item.file] += 1
+                if primary:
+                    seen_primary_concept[primary] += 1
                 selected.append(asdict(item))
                 picked += 1
                 if picked >= per_direction:

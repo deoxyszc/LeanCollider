@@ -9,6 +9,7 @@ from src.application.symbolic.corpus_ingestor import CorpusIngestor
 from src.application.symbolic.cut_synthesizer import CutSynthesizer
 from src.application.symbolic.frontier_miner import FrontierMiner
 from src.application.symbolic.gap_miner import NearMissGapMiner
+from src.application.symbolic.graph_query import MathGraphQuery
 from src.application.symbolic.indexer import MathlibIndexer
 from src.application.symbolic.main_theorem_miner import MainTheoremMiner
 from src.application.symbolic.novelty_checker import NoveltyChecker
@@ -286,6 +287,133 @@ def cmd_strengthen_search(args: argparse.Namespace) -> None:
         print(f"     {h['signature']}\n")
 
 
+def cmd_query(args: argparse.Namespace) -> None:
+    gq = MathGraphQuery(Path(args.db), Path(args.mathlib_db) if getattr(args, "mathlib_db", None) else None)
+    action = args.query_cmd
+
+    if action == "search":
+        hits = gq.search_theorems(
+            premise=args.premise,
+            conclusion=args.conclusion,
+            any_concept=args.concept,
+            text=args.text,
+            exclude=args.exclude,
+            shape=args.shape,
+            min_lines=args.min_lines,
+            max_lines=args.max_lines,
+            source=args.source,
+            domain=args.domain,
+            file_pattern=args.file,
+            limit=args.limit,
+        )
+        if args.json:
+            print(json.dumps(hits, ensure_ascii=False, indent=2))
+            return
+        print(f"Found {len(hits)} theorems (sorted by proof depth):\n")
+        for idx, h in enumerate(hits, 1):
+            tag = "↔" if h["shape"] == "iff" else "→"
+            print(f"[{idx:02d}] [{tag}] {h['proof_lines']}L | [{h['source']}:{h['domain']}] {h['file']} :: {h['name']}")
+            print(f"     Prem : {h['premise_concepts'][:8]}")
+            print(f"     Concl: {h['conclusion_concepts'][:8]}")
+            print(f"     Sig  : {h['signature']}\n")
+
+    elif action == "upgrade-targets":
+        hits = gq.find_upgrade_targets(
+            conclusion=args.conclusion,
+            text=args.text,
+            source=args.source,
+            domain=args.domain,
+            file_pattern=args.file,
+            min_lines=args.min_lines,
+            limit=args.limit,
+        )
+        if args.json:
+            print(json.dumps(hits, ensure_ascii=False, indent=2))
+            return
+        print(f"Found {len(hits)} one-way upgrade targets (proof >= {args.min_lines}L, no matching _iff in file):\n")
+        for idx, h in enumerate(hits, 1):
+            print(
+                f"[{idx:02d}] [→ upgrade] {h['proof_lines']}L | [{h['source']}:{h['domain']}] "
+                f"{h['file']} :: {h['name']} (file_iffs={h['same_file_iff_count']})"
+            )
+            print(f"     Concl: {h['conclusion_concepts'][:8]}")
+            print(f"     Sig  : {h['signature']}\n")
+
+    elif action == "module-profile":
+        prof = gq.module_profile(args.module, top_theorems=args.top, source=args.source)
+        if args.json:
+            print(json.dumps(prof, ensure_ascii=False, indent=2))
+            return
+        print(f"Module query : {prof['module_query']}")
+        print(
+            f"Matched files: {len(prof['matched_files'])} | Theorems: {prof['total_theorems']} "
+            f"(↔: {prof['iff_count']}, →: {prof['implication_count']})"
+        )
+        if prof["matched_files"]:
+            print(f"Files        : {', '.join(prof['matched_files'][:8])}")
+        if prof["definitions"]:
+            print("\nDefinitions:")
+            for d in prof["definitions"][:15]:
+                print(f"  - [{d['source']}] {d['full_name']} ({d['file']})")
+        print(f"\nTop premise concepts   : {prof['top_premise_concepts'][:8]}")
+        print(f"Top conclusion concepts: {prof['top_conclusion_concepts'][:8]}")
+        print(f"\nTop {len(prof['top_theorems'])} theorems by proof depth:")
+        for idx, t in enumerate(prof["top_theorems"], 1):
+            tag = "↔" if t["shape"] == "iff" else "→"
+            print(f"  [{idx:02d}] [{tag}] {t['proof_lines']}L | {t['file']} :: {t['name']}")
+            print(f"       {t['signature']}")
+        if prof["sibling_files"]:
+            print(f"\nSibling files ({len(prof['sibling_files'])}): {', '.join(prof['sibling_files'][:12])}")
+
+    elif action == "bridge":
+        res = gq.find_bridge(args.side_a, args.side_b, max_df=args.max_df, limit=args.limit)
+        if args.json:
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return
+        print(f"Bridge: `{res['query_a']}` ({res['side_a_count']} thms)  <--->  `{res['query_b']}` ({res['side_b_count']} thms)")
+        print(f"Direct overlap theorems: {len(res['direct_overlap'])}")
+        for o in res["direct_overlap"][:6]:
+            tag = "↔" if o["shape"] == "iff" else "→"
+            print(f"  - [{tag}] {o['proof_lines']}L | {o['file']} :: {o['name']}")
+        print(f"\nShared conclusion predicates: {res['shared_conclusion_predicates'][:10]}")
+        print("\nShared rare concepts (ranked by IDF):")
+        for sc in res["shared_rare_concepts"]:
+            print(
+                f"  - {sc['concept']} (idf={sc['idf']}, df={sc['global_df']} | "
+                f"A:{sc['a_count']} [{sc['a_role']}] vs B:{sc['b_count']} [{sc['b_role']}])"
+            )
+
+    elif action == "defs":
+        defs = gq.find_defs(args.pattern, source=args.source, limit=args.limit)
+        if args.json:
+            print(json.dumps(defs, ensure_ascii=False, indent=2))
+            return
+        print(f"Found {len(defs)} definitions matching `{args.pattern}`:\n")
+        for idx, d in enumerate(defs, 1):
+            print(f"[{idx:02d}] [{d['source']}:{d['domain']}] {d['full_name']} ({d['file']})")
+            if d["body_concepts"]:
+                print(f"     Uses: {d['body_concepts']}")
+
+    elif action == "concept-stats":
+        st = gq.concept_stats(args.concept, top_k=args.top)
+        if args.json:
+            print(json.dumps(st, ensure_ascii=False, indent=2))
+            return
+        print(f"Concept: `{st['query']}` -> resolved: {st['resolved_concepts'][:6]}")
+        print(
+            f"Total indexed hits: {st['total_indexed_hits']} | Mathlib df: {st['mathlib_df']} | "
+            f"Sample ({st['sampled_count']}): prem={st['as_premise_in_sample']}, concl={st['as_conclusion_in_sample']}, "
+            f"↔={st['iff_in_sample']}, →={st['implication_in_sample']}"
+        )
+        print(f"By source : {st['by_source']}")
+        print(f"Top domains: {st['top_domains']}")
+        print("\nDeepest theorems:")
+        for idx, t in enumerate(st["top_theorems"], 1):
+            tag = "↔" if t["shape"] == "iff" else "→"
+            print(f"  [{idx:02d}] [{tag}] {t['proof_lines']}L | [{t['source']}:{t['domain']}] {t['file']} :: {t['name']}")
+            print(f"       {t['signature']}")
+
+
 def cmd_check_novelty(args: argparse.Namespace) -> None:
     terms = list(args.term or [])
     if not terms and args.meta_file:
@@ -428,6 +556,70 @@ def main() -> None:
     p_st.add_argument("--max-df", type=int, default=120)
     p_st.add_argument("--per-direction", type=int, default=5)
     p_st.set_defaults(func=cmd_strengthen_search)
+
+    p_q = sub.add_parser("query", help="Structured mathematical graph queries (beats plain grep)")
+    qsub = p_q.add_subparsers(dest="query_cmd", required=True)
+
+    p_qs = qsub.add_parser("search", help="Search theorems by premise/conclusion concepts, logical shape, proof depth, and text")
+    p_qs.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qs.add_argument("--premise", default=None, help="Required concept(s) in premises (comma=AND, |=OR)")
+    p_qs.add_argument("--conclusion", default=None, help="Required concept(s) in conclusion (comma=AND, |=OR)")
+    p_qs.add_argument("--concept", default=None, help="Required concept(s) anywhere in signature")
+    p_qs.add_argument("--text", default=None, help="Case-insensitive keywords in name/file/signature (comma=AND, |=OR)")
+    p_qs.add_argument("--exclude", default=None, help="Exclude theorems containing these concepts")
+    p_qs.add_argument("--shape", choices=["any", "iff", "implication"], default="any")
+    p_qs.add_argument("--min-lines", type=int, default=0)
+    p_qs.add_argument("--max-lines", type=int, default=None)
+    p_qs.add_argument("--source", default=None, help="Corpus source(s), e.g. paperlib,grh-compact,discoveries")
+    p_qs.add_argument("--domain", default=None, help="Domain filter, e.g. Analysis,NumberTheory")
+    p_qs.add_argument("--file", default=None, help="Substring filter on relative file path")
+    p_qs.add_argument("--limit", type=int, default=20)
+    p_qs.add_argument("--json", action="store_true")
+    p_qs.set_defaults(func=cmd_query)
+
+    p_qu = qsub.add_parser("upgrade-targets", help="Find deep one-way theorems missing an _iff characterization")
+    p_qu.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qu.add_argument("--conclusion", default=None, help="Target conclusion concept(s)")
+    p_qu.add_argument("--text", default=None, help="Keywords in name/file/signature (comma=AND, |=OR)")
+    p_qu.add_argument("--source", default="paperlib")
+    p_qu.add_argument("--domain", default=None)
+    p_qu.add_argument("--file", default=None)
+    p_qu.add_argument("--min-lines", type=int, default=35)
+    p_qu.add_argument("--limit", type=int, default=20)
+    p_qu.add_argument("--json", action="store_true")
+    p_qu.set_defaults(func=cmd_query)
+
+    p_qm = qsub.add_parser("module-profile", help="Holographic profile of a module or directory prefix")
+    p_qm.add_argument("module", help="Module name or path fragment (e.g. SelbergIntegral or PosetIntegral)")
+    p_qm.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qm.add_argument("--source", default=None)
+    p_qm.add_argument("--top", type=int, default=15)
+    p_qm.add_argument("--json", action="store_true")
+    p_qm.set_defaults(func=cmd_query)
+
+    p_qb = qsub.add_parser("bridge", help="Find shared rare concepts and conclusion alignments between two concepts/modules")
+    p_qb.add_argument("side_a", help="First concept or module fragment")
+    p_qb.add_argument("side_b", help="Second concept or module fragment")
+    p_qb.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qb.add_argument("--max-df", type=int, default=800)
+    p_qb.add_argument("--limit", type=int, default=12)
+    p_qb.add_argument("--json", action="store_true")
+    p_qb.set_defaults(func=cmd_query)
+
+    p_qd = qsub.add_parser("defs", help="Search mathematical definitions across indexed corpora")
+    p_qd.add_argument("pattern", help="Substring pattern for definition name or file")
+    p_qd.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qd.add_argument("--source", default=None)
+    p_qd.add_argument("--limit", type=int, default=25)
+    p_qd.add_argument("--json", action="store_true")
+    p_qd.set_defaults(func=cmd_query)
+
+    p_qc = qsub.add_parser("concept-stats", help="Inspect cross-corpus frequency, premise/conclusion ratio, and deepest theorems for a concept")
+    p_qc.add_argument("concept", help="Concept name (short or qualified)")
+    p_qc.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_qc.add_argument("--top", type=int, default=8)
+    p_qc.add_argument("--json", action="store_true")
+    p_qc.set_defaults(func=cmd_query)
 
     p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
     p_nv.add_argument(
