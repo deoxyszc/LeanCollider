@@ -4,6 +4,7 @@
 - **Informal Statement (English)**：For every positive integer $n$, iterating the map $n \mapsto n/2$ (if even) and $n \mapsto 3n+1$ (if odd) eventually reaches $1$.
 - **Lean 陈述**：[DEMO_C001_collatz.lean](./DEMO_C001_collatz.lean) — `Conjecture.demo_collatz_conjecture`（1 `sorry`；含 `n=3` 与 `n=6` 两个 0 `sorry` 具体 `example` 见证）
 - **组合来源**：经典现成示例（非 AI 挖掘，仅用于规范 `archivist` 追加 `C-001+` 的详情文件格式）
-- **卡点与已探明进展**：著名公开难题，尚无一般证明。
+- **核心数学瓶颈**：算术动力系统缺乏控制 $3n+1$ 与 $n/2$ 交替轨道长期行为的全局不变量（虽已对 $n < 2^{68}$ 数值验证无反例，且 Tao 2019 证明几乎所有轨道达到几乎有界值，但彻底排除发散轨道与非平凡周期仍无一般方法）。
 - **文献查重**：不适用（经典已知开放猜想，仅作格式示例）
-- **审稿评语**：仅作 `CONJECTURES.md` 格式示例；后续 AI 自主发现的未证猜想请从 **`C-001`** 起顺序追加。
+- **综合评分**：`9.5 / 10`（`DEMO · C-Tier S` 标杆示例；可信度与实证证据 `9.8` · 形式化规范质量 `9.5` · 核心瓶颈清晰度 `9.2` · 潜在价值与新颖性 `9.5`）
+- **审稿评语**：仅作 `CONJECTURES.md` 与猜想 10 分制量表的标杆格式示例（非本系统发现）；后续 AI 自主发现的未证猜想请从 **`C-001`** 起顺序追加。
