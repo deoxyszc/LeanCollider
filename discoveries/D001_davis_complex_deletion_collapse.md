@@ -6,4 +6,5 @@
 - **组合来源**：伪森林的独立多项式与叶子归约（组合学）× 锥的相对塌缩与重心细分（单形拓扑）× 右角 Coxeter 群 Davis 复形的顶点链环（几何群论）
 - **内核验证**：PaperLib / Lean `v4.36.0`，0 `sorry`，传递公理 `[propext, Classical.choice, Quot.sound]`；核验 `verify-result-118e641bb9`（含带环肯定例、三角形否定例、5 顶点 6 边蝴蝶结图尖锐性反例）
 - **文献查重**：OpenAlex 共现查重 **0 命中**（`HIGH_NOVELTY_SIGNAL`；查询组：`pseudoforest / independence polynomial -1` × `simplicial collapse / barycentric subdivision` × `Davis complex / right-angled Coxeter group`）
+- **综合评分**：`6.1 / 10`（原创增量 `6.0` · 数学深度 `5.8` · 简洁普适 `6.2` · 尖锐复用 `6.8`）
 - **审稿评语**：具备原库之外的实质新数学增量——将已知森林独立复形可折叠性推广到带环伪森林（新证 2-正则图上 $I(G;-1)\neq 0$），跨 3 域消元得到极简充要刻画，并用 5 顶点 6 边蝴蝶结图给出差 1 条边即失效的尖锐边界；作为高质量命题/积木定为 `Tier B`（尚未推广至更一般多环图的完整分类，距 `Tier A` 仍差一步）。

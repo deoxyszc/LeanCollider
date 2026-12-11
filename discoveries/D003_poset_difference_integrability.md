@@ -6,4 +6,5 @@
 - **组合来源**：`PaperLib.NumberTheory.MultipleZeta.PosetIntegral` 的序多面体积分 × 有限偏序的线性扩张分室与间隙变量幂次估计 × 区间内部碰撞和上/下集端点缩放盒的充要性论证；相较原库/`L002` 的纯端点权重判据，新增了坐标差奇性与端点权重之间的精确竞争分类。
 - **内核验证**：PaperLib / Lean `v4.36.0`；0 `sorry`，3 个顶层非退化 `example`；主定理传递公理仅 `[propext, Classical.choice, Quot.sound]`，无禁用公理（核验报告 `branch-verify-b1-c0a031d06f`）。
 - **文献查重**：OpenAlex 精准组合查询 `(order polytope OR poset polytope) AND (coordinate difference OR diagonal singularity OR power counting) AND (Lebesgue integrability OR critical integrability exponent)` **0 命中**；相关上位先例为 Euler–Mellin 通用收敛理论（[arXiv:1103.6273](https://arxiv.org/abs/1103.6273)）。
+- **综合评分**：`6.5 / 10`（原创增量 `6.5` · 数学深度 `6.8` · 简洁普适 `6.2` · 尖锐复用 `6.5`）
 - **审稿评语**：批准为 `Tier B`。非平凡新增量是将纯端点权重条件扩展为任意有限偏序上、含一处坐标差奇性的尖锐充要刻画，显式捕捉内部碰撞与端点权重的竞争，而非把既有定理作类型拼接。三元素链中单位权重时 $s=3/2$ 可积而 $s=2$ 发散；取 $a=1/3, b=1$ 时 $s=1$ 已因端点权重不足而发散，展示了两类阈值各自的作用。
