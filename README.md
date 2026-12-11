@@ -2,7 +2,7 @@
 
 基于 `auto-res/LeanConjecturer` 深度重构的**前向（Forward）跨领域 Lean 4 自动数学发现引擎**。
 
-与传统“先拍大猜想、再倒推找证明”的范式相反，LeanCollider 立足于数十万条已验证的形式化定理地基（Mathlib 4、DeepMind `PaperLib`、`FormalConjectures`、`grh-compact` 及自产定理），通过 **0-token 结构化数学图谱查询 Skill + 分模块 `.olean` 增量构造 + Lean 4 传递公理审计 + 免费文献查重 + 10 分制多轨审稿**，让新定理、新结构与高价值开放猜想从底层证明中逐代前向生长出来。
+与传统“先拍大猜想、再倒推找证明”的范式相反，LeanCollider 立足于**持续自动更新的大规模已验证形式化定理图谱**（整合 Mathlib 4、DeepMind `PaperLib`、OpenAI Math、`FormalConjectures`、`grh-compact` 及自产定理），通过 **0-token 结构化数学图谱查询 Skill + 分模块 `.olean` 增量构造 + Lean 4 传递公理审计 + 免费文献查重 + 10 分制多轨审稿**，让新定理、新结构与高价值开放猜想从底层证明中逐代前向生长出来。
 
 > **三轨成果沉淀（索引表 + 独立详情页分离）**：
 > - **正式新发现（`Tier S++ / S+ / S / A / B`）**：[DISCOVERIES.md](./DISCOVERIES.md) 及 [discoveries/](./discoveries/)（0 `sorry` + 传递公理审计 + 非退化 `example`；含多文件目录打包）
@@ -11,65 +11,63 @@
 
 ---
 
-## 跨界对撞玩法：如何从潜在跨界中发现新命题
+## 核心范式：双引擎驱动（定理抽卡 × 定理养成）
 
-LeanCollider 的核心目标，是帮使用者在 50 万+ 条跨学科形式化定理中**捕捉原本难以察觉的潜在跨界关联**，并顺着这些关联生长出简洁、原创的新命题。整体玩法分为两级推进：
+LeanCollider 的核心目标，是帮使用者在**持续扩张的跨学科形式化定理图谱**中**捕捉原本难以察觉的潜在跨界关联**，通过 **「定理抽卡（抽新卡开赛道）」** 与 **「定理养成（升星突破挖纵深）」** 双引擎交替推进，让简洁、原创的新命题从底层证明中自然长出来：
 
-1. **第一级 · 0-token 静态图谱“摆圆桌”**
-   - **随机多跳对撞（`subgraph-mine`）**：按 `3~6`-hop 沿稀缺概念桥接，自动把原本分散在 3 个以上一级学科目录里的硬核定理拉到同一张桌子上（例如沿 `IncidenceAlgebra + IsUpperTriangular` 自动拼出 `Order × Combinatorics × LinearAlgebra` 三域链条）；
-   - **结构定向雷达（`query upgrade-targets` / `query bridge`）**：不靠表面字面关键词，而是按“前提/结论逻辑角色 + 单向缺口（无 `↔`）+ 证明深度”直接定位零直接重叠但结论形态天然对齐的跨模块桥梁（例如以 `--conclusion "IntegrableOn,Set.pi"` 零剧透命中 `PosetIntegral × SelbergIntegral`）。
-2. **第二级 · 借势跨出更远一跳，消元提炼新命题**
-   - 站在图谱摆好的跨学科切口上，用 `math-graph-query` Skill 快速透视各模块全貌、剔除同名泛词假桥接，顺势把外部领域成熟的不变量或工具嫁接进来（例如借图论色数 $\chi$ 刻画偏序关联代数的对合分解宽度，或将序凸商偏序 $P/K$ 接入复参数多面体积分的留数分裂）；
-   - 通过 Lean 4 内核验真并消去中间脚手架，得到陈述极简的新命题，回灌进图谱后继续作为下一代跨界碰撞的垫脚石。
-
-### 为什么引入“定理抽卡”机制？
-
-在 50 万+ 条定理的庞大图谱里，如果只做确定性静态排序，每次输出都会死锁在同一批 Top 10 热门节点上，其余十万级跨界矿脉永远不见天日。为此 `subgraph-mine` 引入了**可复现的“定理抽卡”采样**：
-- **全矿区加权洗牌**：打破头部垄断，让十万级候补跨界入口都有机会被抽中；
-- **动态随机跳数（`--hops-weights`）**：按概率在 `3~6`-hop 之间抽样，平衡稳健的中距融合与偶发的远距奇遇；
+### 1. 引擎一 · 定理抽卡（Gacha：开新家族 `D-xxx`）
+在规模持续增长的庞大定理图谱里，如果只做确定性静态排序，每次输出都会死锁在同一批 Top 10 热门节点上，其余海量跨界矿脉永远不见天日。为此 `subgraph-mine` 引入了**可复现的“定理抽卡”采样**：
+- **全矿区加权洗牌**：打破头部垄断，让全图谱的候补跨界入口都有机会被抽中；
+- **动态随机跳数（`--hops-weights`）**：按概率在 `3~6`-hop 之间跨学科抽样（例如沿 `IncidenceAlgebra + IsUpperTriangular` 自动拼出 `Order × Combinatorics × LinearAlgebra` 三域圆桌），平衡稳健的中距融合与偶发的远距奇遇；
 - **受控扰动（`--jitter`）+ 软衰减冷却（`--explored-file`）**：已抽过的子图指纹按 `0.45^seen` 软衰减而非永久拉黑，既防重复刷屏，又允许极品方向二次深挖；
 - **100% 确定性 `--seed` 回放**：每次抽卡输出种子号，凭 `--seed` 即可跨进程精确复现任意一手“神抽”，兼顾探索多样性与科研可复现性。
+
+### 2. 引擎二 · 定理养成 / 升星突破（Ascension：沿家族进阶 `D-xxx → D-xxx.1 → D-xxx.2`）
+一旦抽卡出了一张**高可扩展性（`Extensibility: High`）的潜力胚子卡**，即转入定向养成与升星突破：
+- **结构定向雷达（`math-graph-query` Skill）**：不靠表面字面关键词，而是按“前提/结论逻辑角色 + 单向缺口（无 `↔`）+ 证明深度”直接定位零重叠但结论形态天然对齐的跨模块升级素材（如以 `--conclusion "IntegrableOn,Set.pi"` 零剧透命中 `PosetIntegral × SelbergIntegral`）；
+- **借势跨出更远一跳**：站在图谱摆好的切口上，顺势嫁接外域成熟不变量降维打击原领域障碍（如借图论色数 $\chi$ 刻画关联代数对合宽度，或用商偏序 $P/K$ 给出复多面体积分的留数分裂）；
+- **逐阶升星、每阶锁档**：每轮聚焦 1 个稳妥可落地的突破台阶，通过 Lean 4 核验后立即归档并回灌进图谱（`D-003 → D-003.1 → D-003.2`），直到满星毕业（`Tier S`）或边际增量触顶优雅封盘。
 
 ---
 
 ## 两套核心工作流
 
-### 工作流 A：跨领域探索发现流（Explore & Discover）
+### 工作流 A：定理抽卡流（Explore & Discover）
 
-从 27 万+ 定理图谱中按 $K$-Hop 跨领域有向子图与 1-Hole 断口抽样，经导师排雷动态扇出 0–3 路并行攻关、横向 PK 审稿并三轨回灌：
+从持续更新的跨学科定理图谱中按 $K$-Hop 跨领域有向子图与 1-Hole 断口抽卡，经导师排雷动态扇出 0–3 路并行攻关、横向 PK 审稿并三轨回灌：
 
 ```mermaid
 flowchart LR
-    DB[(270k+ SQLite 图谱基座<br/>Mathlib / PaperLib / grh-compact)] -->|0-token K-Hop / 1-Hole| Pool[候选子图池]
-    Pool --> Advisor[数学导师 Advisor<br/>挂载 math-graph-query Skill<br/>排雷 + 选题 + 开题蓝图]
-    Advisor -->|0 路值得做| Stop0([提前止损结案])
-    Advisor -->|动态扇出 1~3 路| Prover[多路并行证明者<br/>分模块 Helper*.olean 增量编译]
-    Prover --> Verifier[硬门禁验证器 0-token<br/>传递公理审计 + 非退化 example + OpenAlex 查重]
-    Verifier -->|未通过| Prover
-    Verifier -->|通过| Referee[冷面审稿人 Referee<br/>10 分制 4 维打分 + 横向 PK]
-    Referee -->|不达标| Reject([拒绝结案])
-    Referee -->|批准分流| Archivist[归档员 Archivist<br/>生成详情页 + git push]
-    Archivist -->|Tier S/A/B & Lib 回灌| DB
-    Archivist -->|Conjecture 不回灌| Conj[(CONJECTURES.md)]
+    DB[("持续更新的 SQLite 图谱基座<br/>Mathlib / PaperLib / OpenAI Math / grh-compact")] -->|"0-token 定理抽卡 K-Hop / 1-Hole"| Pool["候选子图池"]
+    Pool --> Advisor["数学导师 Advisor<br/>挂载 math-graph-query Skill<br/>排雷 + 选题 + 开题蓝图"]
+    Advisor -->|"0 路值得做"| Stop0(["提前止损结案"])
+    Advisor -->|"动态扇出 1~3 路"| Prover["多路并行证明者<br/>分模块 Helper*.olean 增量编译"]
+    Prover --> Verifier["硬门禁验证器 0-token<br/>传递公理审计 + 非退化 example + OpenAlex 查重"]
+    Verifier -->|"未通过"| Prover
+    Verifier -->|"通过"| Referee["冷面审稿人 Referee<br/>10 分制 4 维打分 + 横向 PK"]
+    Referee -->|"不达标"| Reject(["拒绝结案"])
+    Referee -->|"批准分流"| Archivist["归档员 Archivist<br/>生成详情页 + git push"]
+    Archivist -->|"Tier S/A/B & Lib 回灌"| DB
+    Archivist -->|"Conjecture 不回灌"| Conj[("CONJECTURES.md")]
 ```
 
-### 工作流 B：定向螺旋强化流（Cyclic Strengthening）
+### 工作流 B：定理养成 / 升星流（Cyclic Ascension）
 
-围绕已有发现（如 `L002 → D003 (6.5) → D004 (7.8) → ...`），由导师自主判断可否升级及合理步幅，每轮聚焦 1 个稳妥可落地的核心台阶，过审即落袋归档，满足进步门槛自动进入下一轮螺旋爬坡：
+围绕已抽出的高潜力胚子卡（如 `D-003 (6.5) → D-003.1 (7.8) → D-003.2 (8.1)`），由导师自主判断可否升星及合理步幅，每轮聚焦 1 个稳妥可落地的突破台阶，过审即锁档归档，满足进步门槛自动进入下一阶养成：
 
 ```mermaid
 flowchart LR
-    Seed[已有基准定理<br/>如 discoveries/D004_.../] --> Advisor[数学导师 Advisor<br/>主动调用 math-graph-query Skill<br/>自主判断能否升级与步幅]
-    Advisor -->|已触顶 / 无空间| StopA([优雅结案])
-    Advisor -->|单轮稳妥蓝图| Prover[主力证明者 Prover<br/>复用旧版 .olean + 分模块增量编译]
-    Prover --> Verifier[硬门禁验证器 0-token<br/>传递公理 + example + OpenAlex]
-    Verifier -->|未通过| Prover
-    Verifier -->|通过| Referee[冷面审稿人 Referee<br/>对照上一轮 10 分制 4 维打分]
-    Referee -->|重复或无新意| StopR([不入库并终止])
-    Referee -->|不重复即入库| Archivist[归档员 Archivist<br/>独立详情页 + ingest 回灌 + git push]
-    Archivist --> Gate{净涨 >= +0.3 分<br/>且未达 Tier S 且未超轮数上限?}
-    Gate -->|是：携带新路径进入下一轮| Advisor
-    Gate -->|否：已达 Tier S / 触顶 / 达上限| Done([凯旋 / 触顶结案])
+    Seed["已有基准定理<br/>如 discoveries/D003_1_..."] --> Advisor["数学导师 Advisor<br/>主动调用 math-graph-query Skill<br/>自主判断能否升级与步幅"]
+    Advisor -->|"已触顶 / 无空间"| StopA(["优雅结案"])
+    Advisor -->|"单轮稳妥蓝图"| Prover["主力证明者 Prover<br/>复用旧版 .olean + 分模块增量编译"]
+    Prover --> Verifier["硬门禁验证器 0-token<br/>传递公理 + example + OpenAlex"]
+    Verifier -->|"未通过"| Prover
+    Verifier -->|"通过"| Referee["冷面审稿人 Referee<br/>对照上一轮 10 分制 4 维打分"]
+    Referee -->|"重复或无新意"| StopR(["不入库并终止"])
+    Referee -->|"不重复即入库"| Archivist["归档员 Archivist<br/>独立详情页 + ingest 回灌 + git push"]
+    Archivist --> Gate{"净涨 ≥ +0.3 分<br/>且未达 Tier S 且未超轮数上限?"}
+    Gate -->|"是：携带新路径进入下一轮"| Advisor
+    Gate -->|"否：已达 Tier S / 触顶 / 达上限"| Done(["凯旋 / 触顶结案"])
 ```
 
 ---
@@ -77,7 +75,7 @@ flowchart LR
 ## 核心能力亮点
 
 1. **结构化数学图谱查询引擎 & Agent Skill（全面超越 `grep`）**
-   - 提供 [graph_query.py](./src/application/symbolic/graph_query.py) 与标准 Agent Skill [.github/skills/math-graph-query/SKILL.md](./.github/skills/math-graph-query/SKILL.md)，支持按**前提 vs 结论分离**、**逻辑形态（`↔` vs 单向 `→`）**、**证明深度（`proof_lines`）**毫秒级查询 27 万+ 定理：
+   - 提供 [graph_query.py](./src/application/symbolic/graph_query.py) 与标准 Agent Skill [.github/skills/math-graph-query/SKILL.md](./.github/skills/math-graph-query/SKILL.md)，支持按**前提 vs 结论分离**、**逻辑形态（`↔` vs 单向 `→`）**、**证明深度（`proof_lines`）**毫秒级查询持续更新的全量定理库：
      - `query upgrade-targets`：一键扫出全库仅有单向充分性、缺少 `_iff` 的硬核半成品主定理；
      - `query search`：按 `--premise` / `--conclusion` / `--shape` / `--min-lines` 组合检索；
      - `query module-profile` / `query bridge` / `query defs` / `query concept-stats`：模块全息透视、跨模块零重叠桥接分析、纯定义速查与泛词排雷。
@@ -99,10 +97,10 @@ flowchart LR
 | 语料源 | 上游仓库 | 本地目录（gitignored） | 角色说明 |
 | :--- | :--- | :--- | :--- |
 | **Mathlib 4** | [leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4) | `data/mathlib4` | 基础数学核心概念词表（`core_concepts`）与标准定理底座 |
-| **PaperLib** | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | `data/formal-papers` | 科研论文级形式化定理主矿库（26.8 万+ 定理，跨 4.3 万+ 文件） |
+| **PaperLib** | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | `data/formal-papers` | 科研论文级形式化定理主矿库（持续上游同步） |
 | **FormalConjectures** | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `data/formal-conjectures` | 开放猜想索引库（用于前沿匹配与定向邻域检索） |
 | **GRH-compact** | [lsernau/grh-lean](https://github.com/lsernau/grh-lean) (`grh-compact`) | `data/grh-lean` | 社区最新前沿大证明压缩版（解析数论 / 自守形式 / 算术几何） |
-| **OpenAI Math** | [openai/math](https://github.com/openai/math) (`lean/OAI`) | `data/openai-math` | 300+ 前沿研究论文的形式化 Lean 4 库（19 万+ 文件，跨 35 个数学大类） |
+| **OpenAI Math** | [openai/math](https://github.com/openai/math) (`lean/OAI`) | `data/openai-math` | 前沿研究论文的形式化 Lean 4 库（跨多个主流数学大类，持续上游同步） |
 | **Discoveries & Lib** | 本仓库 `discoveries/` & `lib_patches/` | 仓库内直接追踪 | 过审新发现与形式化补丁，自动回灌进图谱驱动多代螺旋生长 |
 
 ### 获取方式（二选一）
@@ -204,7 +202,7 @@ LeanCollider/
 
 ## Roadmap（算力条件具备后的后续演进方向）
 
-当前版本为了在普通个人开发机上零编译门槛运行，采用纯 Python 源码级解析来索引 4.3 万+ 个 `PaperLib` 文件（本地仅需按需编译少量上游 `.olean`）。在具备高配算力或上游提供全量预编译 `.olean` 缓存后，可平滑升级以下方向：
+当前版本为了在普通个人开发机上零编译门槛运行，采用纯 Python 源码级解析来索引全量上游 `.lean` 文件（本地仅需按需编译少量上游 `.olean`）。在具备高配算力或上游提供全量预编译 `.olean` 缓存后，可平滑升级以下方向：
 
 1. **Lean 4 内核级符号归一化索引（Elaborated `.olean` Indexer）**
    - 通过 ~50 行 Lean 4 元编程直接加载全量预编译 `.olean`，提取每条定理的 `ConstantInfo.type.getUsedConstants` 与 `ConstantInfo.value.getUsedConstants`；
