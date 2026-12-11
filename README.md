@@ -81,6 +81,7 @@ flowchart LR
 | **PaperLib** | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | `data/formal-papers` | 科研论文级形式化定理主矿库（26.8 万+ 定理，跨 4.3 万+ 文件） |
 | **FormalConjectures** | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `data/formal-conjectures` | 开放猜想索引库（用于前沿匹配与定向邻域检索） |
 | **GRH-compact** | [lsernau/grh-lean](https://github.com/lsernau/grh-lean) (`grh-compact`) | `data/grh-lean` | 社区最新前沿大证明压缩版（解析数论 / 自守形式 / 算术几何） |
+| **OpenAI Math** | [openai/math](https://github.com/openai/math) (`lean/OAI`) | `data/openai-math` | 300+ 前沿研究论文的形式化 Lean 4 库（19 万+ 文件，跨 35 个数学大类） |
 | **Discoveries & Lib** | 本仓库 `discoveries/` & `lib_patches/` | 仓库内直接追踪 | 过审新发现与形式化补丁，自动回灌进图谱驱动多代螺旋生长 |
 
 ### 获取方式（二选一）
@@ -94,6 +95,8 @@ flowchart LR
   git clone --depth 1 https://github.com/google-deepmind/formal-conjectures.git data/formal-conjectures
   git clone --depth 1 --filter=blob:none --sparse https://github.com/lsernau/grh-lean.git data/grh-lean
   git -C data/grh-lean sparse-checkout set grh-compact
+  git clone --depth 1 --filter=blob:none --sparse https://github.com/openai/math.git data/openai-math
+  git -C data/openai-math sparse-checkout set lean/OAI
   ```
 
 ---
