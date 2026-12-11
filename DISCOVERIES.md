@@ -19,3 +19,4 @@
 | [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `6.2` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
 | [D-003](./discoveries/D003_poset_difference_integrability.md) | `Tier B` | `6.5` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
 | [D-004](./discoveries/D004_poset_selberg_beta_integrability.md) | `Tier A` | `7.8` | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D004_poset_selberg_beta_integrability/](./discoveries/D004_poset_selberg_beta_integrability/candidate.lean) |
+| [D-005](./discoveries/D005_poset_selberg_meromorphic_residues.md) | `Tier S` | `8.6` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、算子留数分解与极点排列无冗余性 | [D005_poset_selberg_meromorphic_residues/](./discoveries/D005_poset_selberg_meromorphic_residues/candidate.lean) |
