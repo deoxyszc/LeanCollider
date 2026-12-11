@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 
 from src.application.symbolic.candidate_meta import load_candidate_meta
@@ -12,6 +13,7 @@ from src.application.symbolic.indexer import MathlibIndexer
 from src.application.symbolic.main_theorem_miner import MainTheoremMiner
 from src.application.symbolic.novelty_checker import NoveltyChecker
 from src.application.symbolic.roundtrip_miner import RoundTripMiner
+from src.application.symbolic.strengthen_miner import StrengthenMiner
 from src.application.symbolic.subgraph_miner import SubgraphMiner
 
 DEFAULT_MATHLIB = Path("data/mathlib4")
@@ -258,6 +260,32 @@ def cmd_refresh_core(args: argparse.Namespace) -> None:
     print(f"Refreshed core_concepts table in {args.db} from {args.mathlib_db}: {total:,} core concepts")
 
 
+def cmd_strengthen_search(args: argparse.Namespace) -> None:
+    frontier_db = Path(args.frontier_db) if args.frontier_db else None
+    miner = StrengthenMiner(Path(args.db), frontier_db=frontier_db)
+    report = miner.search(
+        target_file=Path(args.target),
+        min_proof_lines=args.min_proof_lines,
+        max_df=args.max_df,
+        per_direction=args.per_direction,
+    )
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    prof = report["profile"]
+    print(f"Target: {prof['target_file']} ({prof['decl_count']} public decls)")
+    print(f"Active rare concepts ({len(report['active_concepts'])}): {report['active_concepts'][:15]}\n")
+    for idx, h in enumerate(report["hits"], 1):
+        print(
+            f"[{idx:02d}] [{h['direction']}] Score={h['score']} | [{h['source']}:{h['domain']}] "
+            f"Shared={h['shared_concepts']}"
+        )
+        print(f"     {h['file']} :: {h['name']} ({h['proof_lines']}L)")
+        print(f"     {h['signature']}\n")
+
+
 def cmd_check_novelty(args: argparse.Namespace) -> None:
     terms = list(args.term or [])
     if not terms and args.meta_file:
@@ -390,6 +418,16 @@ def main() -> None:
     p_rc.add_argument("--db", default=str(DEFAULT_MAIN_DB))
     p_rc.add_argument("--mathlib-db", default=str(DEFAULT_DB))
     p_rc.set_defaults(func=cmd_refresh_core)
+
+    p_st = sub.add_parser("strengthen-search", help="Search upstream/downstream neighbors and open conjectures around a target .lean file")
+    p_st.add_argument("--target", required=True, help="Path to target .lean file to strengthen")
+    p_st.add_argument("--db", default=str(DEFAULT_MAIN_DB))
+    p_st.add_argument("--frontier-db", default=str(DEFAULT_FRONTIER_DB))
+    p_st.add_argument("--out", default=None, help="Optional JSON output path")
+    p_st.add_argument("--min-proof-lines", type=int, default=12)
+    p_st.add_argument("--max-df", type=int, default=120)
+    p_st.add_argument("--per-direction", type=int, default=5)
+    p_st.set_defaults(func=cmd_strengthen_search)
 
     p_nv = sub.add_parser("check-novelty", help="Check literature co-occurrence via free arXiv + OpenAlex APIs")
     p_nv.add_argument(
