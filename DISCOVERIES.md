@@ -9,7 +9,8 @@
 > - **`8.5 – 9.0` · `Tier S`（一流专业期刊研究论文级）**：足以独立发表于国际一流专业期刊（如 *Annales Henri Poincaré*、*JCTA* 等）的原创研究主定理。
 > - **`7.0 – 8.4` · `Tier A`（硕士论文主结果级）**：达到数学硕士毕业论文主定理 / 完整刻画级别（非单步小推广、文献未直接涵盖、有实质深度或完整分类/紧界）。
 > - **`5.0 – 6.9` · `Tier B`（积木/命题级）**：非退化、有新意、已过 Lean 内核验证的高质量小命题（Proposition / 库引理），留作后续组合的垫脚石或深挖种子。
-> - **`< 5.0`**：不写入本索引（具形式化补全复用价值的归入 `lib_patches/` 静默回灌图谱，其余直接拒绝）。所有文献查重均代表当前公开数据库检索结果。
+> - **`< 5.0`**：不写入本索引（具形式化补全复用价值的归入 `lib_patches/` 静默回灌图谱，其余直接拒绝）。
+> - **严苛评审三原则**：① **逐项增量对标**：每项主张须列出最接近已发表定理并区分“有限求和/拆分直推”与“新增论证公式”，不对共享同一拆解的多项推论重复计权；② **查重失败标 `UNKNOWN`**：文献 API 报 429/503/超时一律记作 `UNKNOWN`（严禁记为 `0 命中`），须人工或网络补查原文后方可评定高档；③ **原创性与形式化分账**：形式化完成度单独记录，不得用以替代文献首创性。
 > - **文件组织**：本文件仅作总览索引；每条发现的完整中英文表述、4 维评分、查重与审稿评语独立存放在 `discoveries/<编号>_*.md` 中，点击编号即可查看。
 
 | 编号（详情） | 评级 | 评分 | 标题 | Lean 源码 |
@@ -19,4 +20,4 @@
 | [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `6.2` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
 | [D-003](./discoveries/D003_poset_difference_integrability.md) | `Tier B` | `6.5` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
 | [D-004](./discoveries/D004_poset_selberg_beta_integrability.md) | `Tier A` | `7.8` | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D004_poset_selberg_beta_integrability/](./discoveries/D004_poset_selberg_beta_integrability/candidate.lean) |
-| [D-005](./discoveries/D005_poset_selberg_meromorphic_residues.md) | `Tier S` | `8.6` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、算子留数分解与极点排列无冗余性 | [D005_poset_selberg_meromorphic_residues/](./discoveries/D005_poset_selberg_meromorphic_residues/candidate.lean) |
+| [D-005](./discoveries/D005_poset_selberg_meromorphic_residues.md) | `Tier A` | `8.1` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、商偏序留数分解与主壁无冗余性 | [D005_poset_selberg_meromorphic_residues/](./discoveries/D005_poset_selberg_meromorphic_residues/candidate.lean) |

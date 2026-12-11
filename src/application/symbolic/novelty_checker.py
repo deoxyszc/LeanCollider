@@ -26,10 +26,12 @@ class PaperHit:
 @dataclass
 class NoveltyReport:
     query_terms: list[str]
-    arxiv_total: int
-    openalex_total: int
+    arxiv_total: int | None
+    openalex_total: int | None
     signal: str
     top_hits: list[PaperHit]
+    arxiv_error: str | None = None
+    openalex_error: str | None = None
 
 
 class NoveltyChecker:
@@ -165,8 +167,12 @@ class NoveltyChecker:
             cached["top_hits"] = [PaperHit(**h) for h in cached["top_hits"]]
             return NoveltyReport(**cached)
 
-        arxiv_total, arxiv_hits = 0, []
-        oa_total, oa_hits = 0, []
+        arxiv_total: int | None = None
+        oa_total: int | None = None
+        arxiv_hits: list[PaperHit] = []
+        oa_hits: list[PaperHit] = []
+        arxiv_error: str | None = None
+        oa_error: str | None = None
         had_error = False
 
         if not openalex_only:
@@ -174,23 +180,31 @@ class NoveltyChecker:
                 arxiv_total, arxiv_hits = self._search_arxiv(term_groups, max_results=max_results)
             except Exception as exc:
                 had_error = True
+                arxiv_error = str(exc)
                 arxiv_hits = [PaperHit("arXiv", f"[API error: {exc}]", "", "", None, "")]
 
         try:
             oa_total, oa_hits = self._search_openalex(term_groups, max_results=max_results)
         except Exception as exc:
             had_error = True
+            oa_error = str(exc)
             oa_hits = [PaperHit("OpenAlex", f"[API error: {exc}]", "", "", None, "")]
 
-        combined_total = arxiv_total + oa_total
-        if combined_total == 0:
-            signal = "HIGH_NOVELTY_SIGNAL (0 co-occurring papers found)"
-        elif combined_total <= 5:
-            signal = "SPARSE_INTERSECTION (<=5 papers; worth close manual/LLM check)"
-        elif combined_total <= 30:
-            signal = "MODERATE_OVERLAP (check top hits for strengthening/variant)"
+        successful_totals = [t for t in (arxiv_total, oa_total) if t is not None]
+        if not successful_totals:
+            signal = "UNKNOWN (all literature APIs failed; manual/web verification required — DO NOT treat as 0 hits)"
+        elif had_error and sum(successful_totals) == 0:
+            signal = "UNKNOWN_PARTIAL (some literature APIs failed; verify remaining sources before claiming novelty)"
         else:
-            signal = "WELL_STUDIED_INTERSECTION (likely known or well-explored area)"
+            combined_total = sum(successful_totals)
+            if combined_total == 0:
+                signal = "HIGH_NOVELTY_SIGNAL (0 co-occurring papers found)"
+            elif combined_total <= 5:
+                signal = "SPARSE_INTERSECTION (<=5 papers; worth close manual/LLM check)"
+            elif combined_total <= 30:
+                signal = "MODERATE_OVERLAP (check top hits for strengthening/variant)"
+            else:
+                signal = "WELL_STUDIED_INTERSECTION (likely known or well-explored area)"
 
         report = NoveltyReport(
             query_terms=[" OR ".join(g) for g in term_groups],
@@ -198,6 +212,8 @@ class NoveltyChecker:
             openalex_total=oa_total,
             signal=signal,
             top_hits=arxiv_hits + oa_hits,
+            arxiv_error=arxiv_error,
+            openalex_error=oa_error,
         )
 
         if use_cache and not had_error:

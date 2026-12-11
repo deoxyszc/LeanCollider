@@ -429,7 +429,13 @@ def cmd_check_novelty(args: argparse.Namespace) -> None:
         openalex_only=args.openalex_only,
     )
     print(f"Query     : {'  AND  '.join(f'({t})' for t in report.query_terms)}")
-    print(f"arXiv hits: {report.arxiv_total}  |  OpenAlex hits: {report.openalex_total}")
+    arxiv_disp = (
+        f"UNKNOWN ({report.arxiv_error})"
+        if report.arxiv_error
+        else ("skipped" if report.arxiv_total is None else str(report.arxiv_total))
+    )
+    oa_disp = f"UNKNOWN ({report.openalex_error})" if report.openalex_error else str(report.openalex_total)
+    print(f"arXiv hits: {arxiv_disp}  |  OpenAlex hits: {oa_disp}")
     print(f"Signal    : {report.signal}\n")
     for idx, h in enumerate(report.top_hits, 1):
         cite_str = f" | cites={h.citations}" if h.citations is not None else ""
