@@ -22,12 +22,19 @@ Reserve `grep` / file reads for inspecting exact Lean syntax and proof details *
 ## Subcommands & High-Leverage Workflows
 
 ### 1. Hunt one-way upgrade targets (`upgrade-targets`)
-Find deep theorems (`proof_lines >= N`) that only prove one direction (`→`) and lack a matching `_iff` theorem in the same file:
+Find deep theorems (`proof_lines >= N`) that only prove one direction (`→`) and lack a matching `_iff` theorem in the same file.
+**Prefer structural predicate combinations (`--conclusion "Pred1,Pred2"`) over surface formula tokens (`∏`, `Ioo`, `^`)**, because substantive theorems usually hide formula details behind named definitions (e.g. `selbergAbsKernel`):
 ```bash
+# Best: zero-keyword structural query (finds all deep one-way integrability theorems on product domains)
+python3 symbolic_discover.py query upgrade-targets \
+  --conclusion "IntegrableOn,Set.pi" \
+  --min-lines 20 --limit 15
+
+# Optional: combine conclusion predicate with broad domain/topic keywords
 python3 symbolic_discover.py query upgrade-targets \
   --conclusion IntegrableOn \
   --domain Analysis \
-  --text "Selberg|Beta|Polytope|Kernel" \
+  --text "Kernel|Polytope|Simplex|Beta" \
   --min-lines 30 --limit 15
 ```
 
@@ -80,6 +87,10 @@ python3 symbolic_discover.py query concept-stats IsLowerSet
 ## Recommended Research Loop for Strengthening or Discovery
 
 1. **Profile the target**: run `query module-profile <module>` and `query concept-stats <key_concept>` to separate genuine domain anchors from generic Mathlib predicates.
-2. **Hunt homologous modules & upgrade targets**: run `query upgrade-targets --conclusion <pred> --text "<domain_keywords>" --min-lines 30` to discover deep one-way theorems in sibling domains that share the same analytical/algebraic conclusion.
+2. **Hunt homologous modules & upgrade targets (structure first!)**: start with `--conclusion "<CorePred>,<DomainType>"` (e.g. `"IntegrableOn,Set.pi"`) in `query upgrade-targets` rather than `--text` on raw formula symbols (`∏`, `∑`, `Ioo`), which miss theorems that encapsulate formulas inside `def`s.
 3. **Verify cross-module novelty**: run `query bridge <module_A> <module_B>` to confirm `direct_overlap: 0` and identify alignment points.
 4. **Inspect exact Lean signatures**: only now read the specific `.lean` files surfaced by `query`, then validate literature novelty with `python3 symbolic_discover.py check-novelty`.
+
+## Common Pitfalls to Avoid
+- **Do not query surface notation with `--text` (e.g. `--text "Ioo,∏"`)**: named kernels/operators hide notation inside `def` bodies. Query the *conclusion predicate + structural type* via `--conclusion` / `--premise` instead, or use `query defs <pattern>` to inspect definitions.
+- **Do not trust raw co-occurrence of generic predicates (`IsLowerSet`, `MeasurableSet`, `ContinuousOn`)**: always check `query concept-stats <pred>` first—if its domains are scattered and `mathlib_df` is high, exclude it with `--exclude` or require a second domain-specific concept.
