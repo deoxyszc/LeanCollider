@@ -3,4 +3,4 @@ data/tmp
 .env
 data/
 HANDOFF.md
-.echo/
+.echo/.DS_Store
