@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 import tempfile
 from pathlib import Path
@@ -154,13 +155,19 @@ def audit_lean_file(
 
     fd, tmp_name = tempfile.mkstemp(prefix=".audit_", suffix=".lean", dir=str(lean_file.parent))
     tmp_path = Path(tmp_name)
+    extra_dirs = [lean_file.parent.resolve()]
+    local_olean = lean_file.parent.resolve().parent / "local_olean"
+    if local_olean.is_dir():
+        extra_dirs.append(local_olean)
+    prefix_path = ":".join(str(p) for p in extra_dirs)
+    shell_cmd = f'LEAN_PATH={shlex.quote(prefix_path)}:"$LEAN_PATH" exec lean {shlex.quote(str(tmp_path))}'
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(code)
             f.write("\n".join(audit_lines) + "\n")
 
         proc = subprocess.run(
-            ["lake", "env", "lean", str(tmp_path)],
+            ["lake", "env", "sh", "-c", shell_cmd],
             cwd=str(work_dir),
             env=run_env,
             capture_output=True,
