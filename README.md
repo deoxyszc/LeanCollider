@@ -71,6 +71,33 @@ flowchart LR
 
 ---
 
+## 数据源与索引获取
+
+图谱基座整合了以下上游开源 Lean 4 语料库及本地自生长库（均支持通过 `ingest` 随时扩展新的外部 Lean 4 仓库）：
+
+| 语料源 | 上游仓库 | 本地目录（gitignored） | 角色说明 |
+| :--- | :--- | :--- | :--- |
+| **Mathlib 4** | [leanprover-community/mathlib4](https://github.com/leanprover-community/mathlib4) | `data/mathlib4` | 基础数学核心概念词表（`core_concepts`）与标准定理底座 |
+| **PaperLib** | [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) | `data/formal-papers` | 科研论文级形式化定理主矿库（26.8 万+ 定理，跨 4.3 万+ 文件） |
+| **FormalConjectures** | [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) | `data/formal-conjectures` | 开放猜想索引库（用于前沿匹配与定向邻域检索） |
+| **GRH-compact** | [lsernau/grh-lean](https://github.com/lsernau/grh-lean) (`grh-compact`) | `data/grh-lean` | 社区最新前沿大证明压缩版（解析数论 / 自守形式 / 算术几何） |
+| **Discoveries & Lib** | 本仓库 `discoveries/` & `lib_patches/` | 仓库内直接追踪 | 过审新发现与形式化补丁，自动回灌进图谱驱动多代螺旋生长 |
+
+### 获取方式（二选一）
+
+- **方式 A（最快，推荐）**：直接从本仓库 GitHub Releases 的 **[graph-index-latest](https://github.com/deoxyszc/LeanCollider/releases/tag/graph-index-latest)** 下载每日云端自动构建好的 SQLite 图谱（`main_theorems.db.gz`、`mathlib_index.db.gz`、`frontier_index.db.gz`），解压到 `data/` 即可立刻使用全部 `query` 与 `subgraph-mine` 命令（如需本机运行 Lean 4 验证，仍需本地具备 `data/formal-papers` 的 Lake 环境）。
+- **方式 B（本机从源码建库）**：
+  ```bash
+  mkdir -p data
+  git clone --depth 1 https://github.com/leanprover-community/mathlib4.git data/mathlib4
+  git clone --depth 1 https://github.com/google-deepmind/formal-papers.git data/formal-papers
+  git clone --depth 1 https://github.com/google-deepmind/formal-conjectures.git data/formal-conjectures
+  git clone --depth 1 --filter=blob:none --sparse https://github.com/lsernau/grh-lean.git data/grh-lean
+  git -C data/grh-lean sparse-checkout set grh-compact
+  ```
+
+---
+
 ## 快速上手（CLI：`symbolic_discover.py`）
 
 核心 CLI [symbolic_discover.py](./symbolic_discover.py) **零第三方 Python 依赖**，直接使用 `python3` 运行：
