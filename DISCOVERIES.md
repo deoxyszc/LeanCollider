@@ -11,14 +11,15 @@
 > - **`5.0 – 6.9` · `Tier B`（积木/命题级）**：非退化、有新意、已过 Lean 内核验证的高质量小命题（Proposition / 库引理），留作后续组合的垫脚石或深挖种子。
 > - **`< 5.0`**：不写入本索引（具形式化补全复用价值的归入 `lib_patches/` 静默回灌图谱，其余直接拒绝）。
 > - **严苛评审三原则**：① **逐项增量对标**：每项主张须列出最接近已发表定理并区分“有限求和/拆分直推”与“新增论证公式”，不对共享同一拆解的多项推论重复计权；② **查重失败标 `UNKNOWN`**：文献 API 报 429/503/超时一律记作 `UNKNOWN`（严禁记为 `0 命中`），须人工或网络补查原文后方可评定高档；③ **形式化 0 分权重（仅作验证门禁）**：0 `sorry`、传递公理审计与 Lean 代码行数仅负责担保正确性，**不占任何分数**；10 分制 4 维严格只评纯数学本体，绝不因形式化工程量大而加分。
+> - **可扩展性（Extensibility，独立指标，不计入综合分）**：由 `referee` 单独给出 `0–10` 分用于指导是否送入螺旋强化流：`High (7.5–10)` 强烈建议强化 · `Medium (5.0–7.4)` 可试探 1 轮 · `Low (0–4.9)` 已收口或边际原创增量见底，见好就收。
 > - **编号规范（家族 + 代次）**：每条全新独立赛道递增主编号（`D-001`、`D-002`、`D-003`、`D-004`…）；围绕已有家族定向螺旋强化产出的升级版本，沿用该家族主编号并追加代次后缀（`D-003.1`、`D-003.2`…，文件前缀对应 `D003_1_`、`D003_2_`）。
 > - **文件组织**：本文件仅作总览索引；每条发现的完整中英文表述、4 维评分、查重与审稿评语独立存放在 `discoveries/<编号>_*.md` 中，点击编号即可查看。
 
-| 编号（详情） | 评级 | 评分 | 标题 | Lean 源码 |
-| :--- | :---: | :---: | :--- | :--- |
-| [DEMO-001](./discoveries/001_kummer_real_root.md) | `DEMO` | `—` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
-| [D-001](./discoveries/D001_davis_complex_deletion_collapse.md) | `Tier B` | `6.1` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
-| [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `6.2` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
-| [D-003](./discoveries/D003_poset_difference_integrability.md) | `Tier B` | `6.5` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
-| [D-003.1](./discoveries/D003_1_poset_selberg_beta_integrability.md) | `Tier A` | `7.8` | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D003_1_poset_selberg_beta_integrability/](./discoveries/D003_1_poset_selberg_beta_integrability/candidate.lean) |
-| [D-003.2](./discoveries/D003_2_poset_selberg_meromorphic_residues.md) | `Tier A` | `8.1` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、商偏序留数分解与主壁无冗余性 | [D003_2_poset_selberg_meromorphic_residues/](./discoveries/D003_2_poset_selberg_meromorphic_residues/candidate.lean) |
+| 编号（详情） | 评级 | 评分 | 可扩展性 | 标题 | Lean 源码 |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| [DEMO-001](./discoveries/001_kummer_real_root.md) | `DEMO` | `—` | `—` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
+| [D-001](./discoveries/D001_davis_complex_deletion_collapse.md) | `Tier B` | `6.1` | `Medium (6.0)` | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
+| [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `6.2` | `Low (3.0)` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
+| [D-003](./discoveries/D003_poset_difference_integrability.md) | `Tier B` | `6.5` | `High (8.5)` | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
+| [D-003.1](./discoveries/D003_1_poset_selberg_beta_integrability.md) | `Tier A` | `7.8` | `High (8.0)` | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D003_1_poset_selberg_beta_integrability/](./discoveries/D003_1_poset_selberg_beta_integrability/candidate.lean) |
+| [D-003.2](./discoveries/D003_2_poset_selberg_meromorphic_residues.md) | `Tier A` | `8.1` | `Low (4.0)` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、商偏序留数分解与主壁无冗余性 | [D003_2_poset_selberg_meromorphic_residues/](./discoveries/D003_2_poset_selberg_meromorphic_residues/candidate.lean) |
