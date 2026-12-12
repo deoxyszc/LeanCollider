@@ -1,0 +1,26 @@
+import IncidenceInvolution.BipartiteBottleneck
+import IncidenceInvolution.CharTwoExtremal
+import IncidenceInvolution.NoncommutativeDichotomy
+import IncidenceInvolution.SemiprimaryExactFour
+
+/-!
+# Involution Width of Poset Incidence Algebras (Main Entry Point)
+
+Re-exports all main theorems and runs `#print axioms` verification checks.
+All proofs depend exclusively on standard Mathlib 4 and Lean's three standard axioms
+`[propext, Classical.choice, Quot.sound]`.
+-/
+
+#print axioms IncidenceAlgebra.isProdInvolutions_of_fin_pow_two_rank
+#print axioms IncidenceAlgebra.isProdInvolutions_of_fin_pow_two_rank_char_two
+#print axioms IncidenceAlgebra.bottleneck_outer_product_decomposition
+#print axioms IncidenceAlgebra.bipartite_hasse_involution_width_unbounded
+#print axioms IncidenceAlgebra.extremal_involution_width_of_height_char_ne_two
+#print axioms IncidenceAlgebra.extremal_involution_width_of_height_char_two
+#print axioms IncidenceAlgebra.bipartite_hasse_tight_height_involution_width
+#print axioms IncidenceAlgebra.commutator_trace_two_path_obstruction
+#print axioms IncidenceAlgebra.involution_width_unbounded_finite_ring
+#print axioms IncidenceAlgebra.semiprimary_involution_width_tfae
+#print axioms IncidenceAlgebra.finiteDim_algebra_involution_width_tfae
+#print axioms IncidenceAlgebra.exact_uniform_involution_width_eq_four
+#print axioms IncidenceAlgebra.exact_uniform_involution_width_eq_four_of_algHom_and_hom

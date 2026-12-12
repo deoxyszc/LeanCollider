@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{enumitem}
+\usepackage{xurl}
 \usepackage{hyperref}
 \emergencystretch=1.5em
 
@@ -61,7 +62,7 @@ All main theorems have been machine-verified in Lean~4 using only standard Mathl
 \section{Introduction}
 % ====================================================================
 
-Factoring matrices and group elements as short products of involutions ($A^2 = 1$) is a classical theme in linear algebra and group theory. Over any field $F$, Gustafson, Halmos, and Radjavi~\cite{GHR1976} proved that every matrix in $\mathrm{GL}_n(F)$ with determinant $\pm 1$ is a product of at most $4$ involutions. Restricting to totally ordered upper-triangular matrices $T_n(F)$ (and infinite upper-triangular matrices $UT_\infty(F)$), S\l{}owik~\cite{Slowik2013} and Hou, Li, and Zheng~\cite{HLZ2017,HLZ2019} established that every unit-diagonal (or $\pm 1$-diagonal) upper-triangular matrix factors into at most $4$ involutions when $\charac F \neq 2$ and at most $5$ when $\charac F = 2$—independent of the dimension $n$. More recently, de Seguins Pazzis~\cite{dSP2018} refined cyclic-matrix factorizations over arbitrary fields, and Bien, Dung, Ha, and Son~\cite{BDHS2023} studied involution widths in $\mathrm{GL}_n(D)$ over division rings $D$.
+Factoring matrices and group elements as short products of involutions ($A^2 = 1$) is a classical theme in linear algebra and group theory. Over any field $F$, Gustafson, Halmos, and Radjavi~\cite{GHR1976} proved that every matrix in $\mathrm{GL}_n(F)$ with determinant $\pm 1$ is a product of at most $4$ involutions. Restricting to totally ordered upper-triangular matrices $T_n(F)$ (and infinite upper-triangular matrices $UT_\infty(F)$), S\l{}owik~\cite{Slowik2013} and Hou, Li, and Zheng~\cite{HLZ2017,HLZ2019} established that every unit-diagonal (or $\pm 1$-diagonal) upper-triangular matrix factors into at most $4$ involutions when $\charac F \neq 2$ and at most $5$ when $\charac F = 2$---independent of the dimension $n$. More recently, de Seguins Pazzis~\cite{dSP2018} refined cyclic-matrix factorizations over arbitrary fields, and Bien, Dung, Ha, and Son~\cite{BDHS2023} studied involution widths in $\mathrm{GL}_n(D)$ over division rings $D$.
 
 A totally ordered chain $C_n$ is merely the simplest instance of a finite partially ordered set (poset) $P$. Replacing $C_n$ by a general finite poset $P$ replaces the algebra of upper-triangular matrices by the \emph{incidence algebra} $\IA{P}{R}$ of $P$ over a unital associative ring $R$, consisting of $P \times P$ matrices supported on pairs $(x,y)$ with $x \le y$. A natural question arises:
 \begin{quote}
@@ -144,7 +145,7 @@ Let $K$ be a field with $\charac K \neq 2$, and let $P$ be a finite poset with a
 For each involution $A_i$ and each $x \in P$, $s_i(x) := A_i(x,x) \in \{1,-1\}$. Whenever $x \lessdot y$, the $(x,y)$-entry of $A_i^2 = 1$ gives $(s_i(x) + s_i(y))\, A_i(x,y) = 0$. Since $\charac K \neq 2$, if $s_i(x) = s_i(y)$ then $A_i(x,y) = 0$. If $s_i(x) = s_i(y)$ for all $i = 1,\dots,k$, then every $A_i(x,y) = 0$, forcing $(A_1 \cdots A_k)(x,y) = 0 \neq 1 = \zeta_P(x,y)$, a contradiction. Moreover, $\prod_{i=1}^k s_i(x) = \zeta_P(x,x) = 1$, so $s_k(x)$ is uniquely determined by $(s_1(x),\dots,s_{k-1}(x))$. Thus $x \mapsto (s_1(x),\dots,s_{k-1}(x)) \in \{1,-1\}^{k-1}$ is a proper $2^{k-1}$-coloring of $\Hasse{P}$.
 \end{proof}
 
-Applying Proposition~\ref{prop:covering-cut} to the interval shift poset $P_n = \{(a,b) \in \{0,\dots,n-1\}^2 \mid a < b\}$ with $(a,b) < (c,d) \iff b \le c$—whose Hasse graph is the Erd\H{o}s--Hajnal shift graph $Sh_2(n)$ with $n \le 2^{\chi(Sh_2(n))}$—immediately refutes extending S\l{}owik's constant bound $4$ from chains to general finite posets: $\zeta_{P_{2^{2^m}+1}}$ cannot be expressed as a product of $m+1$ involutions.
+Applying Proposition~\ref{prop:covering-cut} to the interval shift poset $P_n = \{(a,b) \in \{0,\dots,n-1\}^2 \mid a < b\}$ with $(a,b) < (c,d) \iff b \le c$---whose Hasse graph is the Erd\H{o}s--Hajnal shift graph $Sh_2(n)$ with $n \le 2^{\chi(Sh_2(n))}$---immediately refutes extending S\l{}owik's constant bound $4$ from chains to general finite posets: $\zeta_{P_{2^{2^m}+1}}$ cannot be expressed as a product of $m+1$ involutions.
 
 % ====================================================================
 \section{Bottleneck Outer-Product Rank and Bipartite Hasse Unboundedness}\label{sec:bottleneck}
@@ -324,7 +325,7 @@ Let $D$ be a division ring with $\charac D \neq 2$. If $R_1, R_2, R_3 \in M_2(D)
 \end{lemma}
 
 \begin{proof}[Proof idea]
-If none of $R_1, R_2, R_3$ is scalar, each $R_i$ has a $1$-dimensional $+1$-eigenspace and a $1$-dimensional $-1$-eigenspace over $D$ (using $\charac D \neq 2$). Since $R_1 R_2 = R_3$ is an involution, $R_1$ and $R_2$ conjugate into anti-commuting / dihedral normal form in $M_2(D)$, forcing $(R_1 R_2)^2 = I_2$ to fail unless two eigenspaces coincide—which forces $R_3 \in \{I_2, -I_2\}$.
+If none of $R_1, R_2, R_3$ is scalar, each $R_i$ has a $1$-dimensional $+1$-eigenspace and a $1$-dimensional $-1$-eigenspace over $D$ (using $\charac D \neq 2$). Since $R_1 R_2 = R_3$ is an involution, $R_1$ and $R_2$ conjugate into anti-commuting / dihedral normal form in $M_2(D)$, forcing $(R_1 R_2)^2 = I_2$ to fail unless two eigenspaces coincide---which forces $R_3 \in \{I_2, -I_2\}$.
 \end{proof}
 
 \begin{theorem}[Exact uniform width $4$]\label{thm:exact-width-4}
@@ -344,27 +345,27 @@ If $\zeta_P = A_1 A_2 A_3$ in $\IAone{P}{M_2(D)}$, then at every $x \in P$ the d
 \section{Lean~4 Formalization and Open Problems}\label{sec:lean}
 % ====================================================================
 
-Every theorem in Sections~\ref{sec:prelim}--\ref{sec:noncomm} has been formally verified in Lean~4 using only standard Mathlib~4 (no external formal libraries, zero \texttt{sorry}, and transitive axiom dependence strictly restricted to \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean-map} maps the paper's main theorems to their exact Lean declarations in the public repository\footnote{\url{https://github.com/deoxyszc/LeanCollider/tree/main/discoveries/D005_4_incidence_algebra_semiprimary_jacobson_exact_width_four}}.
+Every theorem in Sections~\ref{sec:prelim}--\ref{sec:noncomm} has been formally verified in Lean~4 using only standard Mathlib~4 (no external formal libraries, zero \texttt{sorry}, and transitive axiom dependence strictly restricted to \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean-map} maps the paper's main theorems to their exact Lean declarations in the standalone Lean~4 package\footnote{\url{https://github.com/deoxyszc/LeanCollider/tree/main/papers/involution_width_incidence_algebras/lean}} (with umbrella audit file \texttt{IncidenceInvolution.lean}).
 
 \begin{table}[h]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
-Paper Result & Lean Module & Declaration Name \\
+Paper Result & Lean Module (\texttt{IncidenceInvolution.*}) & Declaration Name \\
 \midrule
-Thm.~\ref{thm:height-upper} (a),(b) & \texttt{HelperD005\_1.lean} & \texttt{isProdInvolutions\_of\_fin\_pow\_two\_rank(\_char\_two)} \\
-Prop.~\ref{prop:covering-cut} & \texttt{HelperD005\_1.lean} & \texttt{hasse\_colorable\_of\_zeta\_isProdInvolutions} \\
-Thm.~\ref{thm:bottleneck} & \texttt{HelperD005\_1.lean} & \texttt{bottleneck\_outer\_product\_decomposition} \\
-Prop.~\ref{prop:eulerian} & \texttt{HelperD005\_1.lean} & \texttt{eulerian\_involution\_iff\_interval\_sum} \\
-Thm.~\ref{thm:char2-obstruction} & \texttt{HelperD005\_2.lean} & \texttt{uniqLineGraph\_colorable\_of\_isProdInvolutions\_char\_two} \\
-Thm.~\ref{thm:extremal-height} & \texttt{HelperD005\_2.lean} & \texttt{extremal\_involution\_width\_of\_height\_char\_(ne\_)two} \\
-Thm.~\ref{thm:bipartite-tight} & \texttt{HelperD005\_2.lean} & \texttt{bipartite\_hasse\_tight\_height\_involution\_width} \\
-Lem.~\ref{lem:trace-obstruction} & \texttt{HelperD005\_3.lean} & \texttt{commutator\_trace\_two\_path\_obstruction} \\
-Thm.~\ref{thm:finite-ring} & \texttt{HelperD005\_3.lean} & \texttt{involution\_width\_unbounded\_finite\_ring} \\
-Prop.~\ref{prop:peirce-collapse} & \texttt{candidate.lean} & \texttt{involution\_width\_le\_of\_algHom\_pi\_matrix} \\
-Thm.~\ref{thm:semiprimary-tfae} & \texttt{candidate.lean} & \texttt{semiprimary\_involution\_width\_tfae}, \texttt{finiteDim\_...} \\
-Thm.~\ref{thm:exact-width-4} & \texttt{candidate.lean} & \texttt{exact\_uniform\_involution\_width\_eq\_four(\_of\_...)} \\
+Thm.~\ref{thm:height-upper} (a),(b) & \texttt{BipartiteBottleneck.lean} & \texttt{isProdInvolutions\_of\_fin\_pow\_two\_rank(\_char\_two)} \\
+Prop.~\ref{prop:covering-cut} & \texttt{BipartiteBottleneck.lean} & \texttt{hasse\_colorable\_of\_zeta\_isProdInvolutions} \\
+Thm.~\ref{thm:bottleneck} & \texttt{BipartiteBottleneck.lean} & \texttt{bottleneck\_outer\_product\_decomposition} \\
+Prop.~\ref{prop:eulerian} & \texttt{BipartiteBottleneck.lean} & \texttt{eulerian\_involution\_iff\_interval\_sum} \\
+Thm.~\ref{thm:char2-obstruction} & \texttt{CharTwoExtremal.lean} & \texttt{uniqLineGraph\_colorable\_of\_isProdInvolutions\_char\_two} \\
+Thm.~\ref{thm:extremal-height} & \texttt{CharTwoExtremal.lean} & \texttt{extremal\_involution\_width\_of\_height\_char\_(ne\_)two} \\
+Thm.~\ref{thm:bipartite-tight} & \texttt{CharTwoExtremal.lean} & \texttt{bipartite\_hasse\_tight\_height\_involution\_width} \\
+Lem.~\ref{lem:trace-obstruction} & \texttt{NoncommutativeDichotomy.lean} & \texttt{commutator\_trace\_two\_path\_obstruction} \\
+Thm.~\ref{thm:finite-ring} & \texttt{NoncommutativeDichotomy.lean} & \texttt{involution\_width\_unbounded\_finite\_ring} \\
+Prop.~\ref{prop:peirce-collapse} & \texttt{SemiprimaryExactFour.lean} & \texttt{involution\_width\_le\_of\_algHom\_pi\_matrix} \\
+Thm.~\ref{thm:semiprimary-tfae} & \texttt{SemiprimaryExactFour.lean} & \texttt{semiprimary\_involution\_width\_tfae}, \texttt{finiteDim\_...} \\
+Thm.~\ref{thm:exact-width-4} & \texttt{SemiprimaryExactFour.lean} & \texttt{exact\_uniform\_involution\_width\_eq\_four(\_of\_...)} \\
 \bottomrule
 \end{tabular}}
 \caption{Correspondence between paper theorems and pure Mathlib~4 declarations.}
