@@ -30,9 +30,9 @@
   - 查询词：`(incidence algebra OR poset incidence algebra) AND (product of involutions OR involution width OR involution factorization) AND (characteristic 2 OR extremal height OR Zykov poset OR unique intermediate OR bipartite Hasse)`
   - OpenAlex 命中数：`0`（`HIGH_NOVELTY_SIGNAL`）
   - 最相关先例：
-    1. R. Słowik (2013, *Linear Algebra Appl.* 438; 2017, *Linear Algebra Appl.* 532)：全序上三角阵 $UT(n,K)$/$UT(\infty,K)$ 上特征 $\ne 2$ 至多 4 个对合、特征 2 至多 5 个对合；本工作转向一般有限偏序集关联代数，反直觉地证明高度 $h$ 的极值对合宽度在特征 2 反而严格比特征 $\ne 2$ 小 1（$\lceil\log_2 h\rceil$ vs $1+\lceil\log_2 h\rceil$）且零误差达紧。
+    1. R. Słowik (2013, *Linear Algebra Appl.* 438) & X. Hou, Y. Li, M. Zheng (2017, *Linear Algebra Appl.* 532, [doi:10.1016/j.laa.2017.07.001](https://doi.org/10.1016/j.laa.2017.07.001); 勘误 [doi:10.1016/j.laa.2019.11.013](https://doi.org/10.1016/j.laa.2019.11.013))：全序上三角阵对合分解常数界 4/5；本工作转向一般有限偏序集关联代数，证明高度 $h$ 的极值对合宽度在特征 2 反而严格比特征 $\ne 2$ 小 1（$\lceil\log_2 h\rceil$ vs $1+\lceil\log_2 h\rceil$）且零误差达紧。
     2. C. C. Harner & R. C. Entringer (1972, *J. Combin. Theory Ser. B* 13, 219–225)：有向图 $n$-弧染色导出顶点色数 $\le 2^n$；本工作定理 1b 借用该子集提升引理，而核心代数-组合桥梁定理 1a（特征 2 下由 $(A-1)^2=0$ 与唯一中间元消去导出 `uniqLineGraph P` 的 $k$-染色）为全新原创论证。
     3. W. T. Trotter & R. Wang (2013, [arXiv:1308.2471](https://arxiv.org/abs/1308.2471))：Theorem 2.7 已证明对任意 $g, r$ 存在高度恰为 $r$、覆盖图色数恰为 $r$ 且围长 $\ge g$ 的偏序集（取 $r=h, g>h+1$ 即可推出全部三项见证性质的存在性）；本工作中的 `ZykovPoset n` 仅作为自包含显式递归 Lean 见证，不计入存在性首创，核心原创归属集中在特征 2 平方零覆盖路径染色障碍、两种特征下的零误差精确极值高度公式及二分哈斯图紧高度界。
-- **综合评分**：`8.5 / 10`（经独立审核校准为 `Tier S`：原创增量 `8.5` · 数学深度 `8.5` · 简洁普适 `8.6` · 尖锐复用 `8.5`；较校准后 `D-005.1` 的 `8.2` 净涨 `+0.3`）
+- **综合评分**：单代 **`8.4 / 10`（`Tier A` 上沿**，原创 `8.0` · 深度 `8.0` · 简洁 `8.8` · 尖锐 `9.3`）；**`D-005 → D-005.2` 整线合并去重评 `8.6 / 10`（`Tier S`**：原创 `8.4` · 深度 `8.6` · 简洁 `8.6` · 尖锐 `9.2`；形式化 0 分权重）
 - **可扩展性**：`Medium (6.5 / 10)` — 两种特征下的精确极值高度函数、任意非平凡交换环无界性以及特征 $\ne 2$ 二分哈斯图紧高度界均已收口，后续仅剩原始未细分 Shift 族精确增长阶 $\Theta(\log\log n)$、特征 2 二分哈斯图无界性或非交换环等专项延伸。
 - **审稿评语**：经独立审核核对 Lean 签名与 Trotter–Wang (2013) 原文后，校准为 **`Tier S (8.5)`**。核心原创集中在特征 2 符号失效后的平方零覆盖路径染色障碍、同一偏序集上两种特征恰好差 1 的零误差精确极值高度公式（限定在对应可分解元素类），以及二分哈斯图上的紧 $\log_2 h + O(1)$ 高度界，具备首投 *Linear Algebra and its Applications* (LAA) 的完整研究论文水准。
