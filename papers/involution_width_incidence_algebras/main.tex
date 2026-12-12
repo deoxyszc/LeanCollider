@@ -51,7 +51,7 @@ We determine the involution width of unit-diagonal and $\pm 1$-diagonal elements
 \begin{enumerate}[label=(\arabic*)]
   \item \emph{Exact extremal height functions.} For every $h \ge 2$, the worst-case involution width over finite posets of height $\le h$ is \emph{exactly} $1 + \lceil\log_2 h\rceil$ for $U(x,x)^2=1$ over any field $K$ ($\charac K \neq 2$), and \emph{exactly} $\lceil\log_2 h\rceil$ for unit-diagonal elements over any nontrivial characteristic-$2$ domain. Both bounds are attained simultaneously by $\zeta_P$ on the same poset.
   \item \emph{Bipartite Hasse graphs and bottleneck rank.} Although $k \ge 1 + \lceil\log_2 \chi(\Hasse{P})\rceil$ in $\charac \neq 2$, fixing $\chi(\Hasse{P}) = 2$ does not bound involution width: via a bottleneck outer-product rank bound and a split-blowup subdivision poset, for every field $K$ ($\charac K \neq 2$) and $k \ge 1$ there exists a finite poset $P$ with $\chi(\Hasse{P}) = 2$ and $\height(P) \le 2^k + 1$ whose $\zeta_P$ requires $> k$ (and $\le k+2$) involutions. In contrast, every $R$-Eulerian poset has $\zeta_P$ of width at most $2$, and the Boolean lattices $B_n$ ($n \ge 1$, $(2:R)\neq 0$) have exact width $2$.
-  \item \emph{Noncommutative collapse and semiprimary classification.} Over any field $K$, a nontrivial finite-dimensional $K$-algebra $A$ (or any semiprimary $K$-algebra over an infinite field $K$) has uniformly bounded involution width on $\IAone{P}{A}$ across all finite posets iff $A$ is infinite and admits no ring homomorphism to a division ring, iff $A/J(A)$ has uniformly bounded width, iff every element of $\IAone{P}{A}$ is a product of at most $6$ involutions ($4$ when all matrix block sizes are even). For instance, width is unbounded over $\mathbb{Q}$, whereas over $M_2(\mathbb{Q})$ four involutions always suffice and three do not. Every nontrivial finite unital ring has unbounded width.
+  \item \emph{Noncommutative collapse and semiprimary classification.} Over any field $K$, a nontrivial finite-dimensional $K$-algebra $A$ (or any nontrivial semiprimary $K$-algebra over an infinite field $K$) has uniformly bounded involution width on $\IAone{P}{A}$ across all finite posets iff $A$ is infinite and admits no ring homomorphism to a division ring, iff $A/J(A)$ has uniformly bounded width, iff every element of $\IAone{P}{A}$ is a product of at most $6$ involutions ($4$ when all matrix block sizes are even). For instance, width is unbounded over $\mathbb{Q}$, whereas over $M_2(\mathbb{Q})$ four involutions always suffice and three do not. Every nontrivial finite unital ring has unbounded width.
 \end{enumerate}
 All main theorems are machine-verified in Lean~4 using only standard Mathlib~4 (zero \texttt{sorry}, standard axioms only).
 \end{abstract}
@@ -62,7 +62,7 @@ All main theorems are machine-verified in Lean~4 using only standard Mathlib~4 (
 \section{Introduction}
 % ====================================================================
 
-Factoring matrices and group elements as short products of involutions ($A^2 = 1$) is a classical theme in linear algebra and group theory. Over any field $F$, Gustafson, Halmos, and Radjavi~\cite{GHR1976} proved that every matrix in $\mathrm{GL}_n(F)$ with determinant $\pm 1$ is a product of at most $4$ involutions. Restricting to totally ordered upper-triangular matrices $T_n(F)$ (and infinite upper-triangular matrices $UT_\infty(F)$), S\l{}owik~\cite{Slowik2013} and Hou, Li, and Zheng~\cite{HLZ2017,HLZ2019} established that every unit-diagonal (or $\pm 1$-diagonal) upper-triangular matrix factors into at most $4$ involutions when $\charac F \neq 2$ and at most $5$ when $\charac F = 2$---independent of the dimension $n$. More recently, de Seguins Pazzis~\cite{dSP2018} refined cyclic-matrix factorizations over arbitrary fields, and Bien, Dung, Ha, and Son~\cite{BDHS2023} studied involution widths in $\mathrm{GL}_n(D)$ over division rings $D$.
+Factoring matrices and group elements as short products of involutions ($A^2 = 1$) is a classical theme in linear algebra and group theory. Over any field $F$, Gustafson, Halmos, and Radjavi~\cite{GHR1976} proved that every matrix in $\mathrm{GL}_n(F)$ with determinant $\pm 1$ is a product of at most $4$ involutions. Restricting to totally ordered upper-triangular matrices $T_n(F)$ (and infinite upper-triangular matrices $UT_\infty(F)$), S\l{}owik~\cite{Slowik2013} and Hou, Li, and Zheng~\cite{HLZ2017,Hou2020} established that every unit-diagonal (or $\pm 1$-diagonal) upper-triangular matrix factors into at most $4$ involutions when $\charac F \neq 2$ and at most $5$ when $\charac F = 2$---independent of the dimension $n$. More recently, de Seguins Pazzis~\cite{dSP2019} refined cyclic-matrix factorizations over arbitrary fields, and Bien, Dung, Ha, and Son~\cite{BDHS2023} studied involution widths in $\mathrm{GL}_n(D)$ over division rings $D$.
 
 A totally ordered chain $C_n$ is merely the simplest instance of a finite partially ordered set (poset) $P$. Replacing $C_n$ by a general finite poset $P$ replaces the algebra of upper-triangular matrices by the \emph{incidence algebra} $\IA{P}{R}$ of $P$ over a unital associative ring $R$, consisting of $P \times P$ matrices supported on pairs $(x,y)$ with $x \le y$. A natural question arises:
 \begin{quote}
@@ -92,7 +92,7 @@ Let $K$ be a field with $\charac K \neq 2$. While every $k$-involution factoriza
 \end{theorem}
 
 \begin{theorem}[Semiprimary and finite-dimensional classification; Theorems~\ref{thm:semiprimary-tfae} and~\ref{thm:exact-width-4}]\label{thm:intro-noncomm}
-Let $K$ be a field and $A$ a nontrivial finite-dimensional $K$-algebra (or let $K$ be infinite and $A$ any semiprimary $K$-algebra). Then the following are equivalent:
+Let $K$ be a field and $A$ a nontrivial finite-dimensional $K$-algebra (or let $K$ be infinite and $A$ any nontrivial semiprimary $K$-algebra). Then the following are equivalent:
 \begin{enumerate}[label=(\roman*)]
   \item $\IAone{P}{A}$ has uniformly bounded involution width across all finite posets $P$;
   \item $\IAone{P}{A/J(A)}$ has uniformly bounded involution width across all finite posets $P$;
@@ -305,11 +305,11 @@ Let $K$ be an infinite field, $n_1,\dots,n_r \ge 2$, and let $\Phi : \prod_{i=1}
 \end{proposition}
 
 \begin{proof}[Proof sketch]
-Because $K$ is infinite, for each vertex $x \in P$ and each block $i$ we pick a determinant-$1$ diagonal matrix $\Lambda_{x,i} \in M_{n_i}(K)$ whose diagonal entries are pairwise distinct across all $(x,i)$ (for even $n_i$, in reciprocal pairs $(a,a^{-1})$). By~\cite[Proposition~3.7]{dSP2018} (and directly via coordinate-pair swaps for even $n_i$, or via an explicit characteristic-free $M_3(K)$ factorization as in our Lean proof), each $\Lambda_{x,i}$ factors into $3$ involutions ($2$ for even $n_i$), assembling into a diagonal element $\Lambda \in \IA{P}{A}$ of width $\le 3$ ($\le 2$). Decomposing $A$ into Peirce blocks via the images of the matrix-unit idempotents, the equation $(\Lambda U) T = T \Lambda$ reduces recursively on intervals $x < y$ to scalar equations $(\lambda_{x,i,a} - \lambda_{y,j,b})\, T_{xy}^{(i,a;j,b)} = \mathrm{RHS}$ with nonzero scalar differences, yielding $T \in \IAone{P}{A}$. Hence $U = \Lambda^{-1} (T \Lambda T^{-1})$ is a product of at most $6$ (resp.\ $4$) involutions.
+Because $K$ is infinite, for each vertex $x \in P$ and each block $i$ we pick a determinant-$1$ diagonal matrix $\Lambda_{x,i} \in M_{n_i}(K)$ whose diagonal entries are pairwise distinct across all $(x,i)$ (for even $n_i$, in reciprocal pairs $(a,a^{-1})$). By~\cite[Proposition~3.7]{dSP2019} (and directly via coordinate-pair swaps for even $n_i$, or via an explicit characteristic-free $M_3(K)$ factorization as in our Lean proof), each $\Lambda_{x,i}$ factors into $3$ involutions ($2$ for even $n_i$), assembling into a diagonal element $\Lambda \in \IA{P}{A}$ of width $\le 3$ ($\le 2$). Decomposing $A$ into Peirce blocks via the images of the matrix-unit idempotents, the equation $(\Lambda U) T = T \Lambda$ reduces recursively on intervals $x < y$ to scalar equations $(\lambda_{x,i,a} - \lambda_{y,j,b})\, T_{xy}^{(i,a;j,b)} = \mathrm{RHS}$ with nonzero scalar differences, yielding $T \in \IAone{P}{A}$. Hence $U = \Lambda^{-1} (T \Lambda T^{-1})$ is a product of at most $6$ (resp.\ $4$) involutions.
 \end{proof}
 
 \begin{theorem}[Complete classification for semiprimary and finite-dimensional algebras]\label{thm:semiprimary-tfae}
-Let $K$ be an infinite field and $A$ a semiprimary $K$-algebra (or let $K$ be an arbitrary field and $A$ a nontrivial finite-dimensional $K$-algebra). Then the following are equivalent:
+Let $K$ be an infinite field and $A$ a nontrivial semiprimary $K$-algebra (or let $K$ be an arbitrary field and $A$ a nontrivial finite-dimensional $K$-algebra). Then the following are equivalent:
 \begin{enumerate}[label=(\roman*)]
   \item $\IAone{P}{A}$ has uniformly bounded involution width across all finite posets $P$;
   \item $\IAone{P}{A/J(A)}$ has uniformly bounded involution width across all finite posets $P$;
@@ -319,7 +319,7 @@ Let $K$ be an infinite field and $A$ a semiprimary $K$-algebra (or let $K$ be an
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-(iv)$\Rightarrow$(i)$\Rightarrow$(ii) are immediate. For (ii)$\Rightarrow$(iii), if $A$ is finite then Theorem~\ref{thm:finite-ring} gives unboundedness; if $A \to D$ is a ring homomorphism to a division ring $D$, Theorem~\ref{thm:extremal-height} (extended to arbitrary division rings $D$) gives unboundedness. For (iii)$\Rightarrow$(iv), $A/J(A)$ is semisimple Artinian and hence by Wedderburn--Artin is a finite product $\prod_{i=1}^r M_{n_i}(D_i)$ of matrix rings over division rings; condition (iii) forces $n_i \ge 2$ for every $i$ and $K$ infinite (since $A$ is finite-dimensional over $K$ when $K$ is finite). Since $J(A)$ is nilpotent, classical characteristic-free idempotent and matrix-unit lifting (e.g.\ \cite{Lam2001}) produces a unital $K$-algebra homomorphism $\prod_{i=1}^r M_{n_i}(K) \to_K A$, and Proposition~\ref{prop:peirce-collapse} gives the uniform bound $6$.
+(iv)$\Rightarrow$(i)$\Rightarrow$(ii) are immediate. For (ii)$\Rightarrow$(iii), since $A$ is nontrivial and $J(A)$ is nilpotent, $1 \notin J(A)$ and hence $A/J(A)$ is nontrivial. If $A$ is finite, then the quotient $A/J(A)$ is a nontrivial finite ring, so Theorem~\ref{thm:finite-ring} gives unboundedness of $\IAone{P}{A/J(A)}$, contradicting (ii). If $\varphi : A \to D$ is a unital ring homomorphism to a division ring $D$, then $\varphi(J(A)) = 0$ (as $J(A)$ is nilpotent and $D$ has no nonzero nilpotent elements), so $\varphi$ factors through a unital ring homomorphism $A/J(A) \to D$; Theorem~\ref{thm:extremal-height} (extended to arbitrary division rings $D$) then gives unboundedness of $\IAone{P}{A/J(A)}$, again contradicting (ii). For (iii)$\Rightarrow$(iv), $A/J(A)$ is semisimple Artinian and hence by Wedderburn--Artin is a finite product $\prod_{i=1}^r M_{n_i}(D_i)$ of matrix rings over division rings; condition (iii) forces $n_i \ge 2$ for every $i$ and $K$ infinite (since $A$ is finite-dimensional over $K$ when $K$ is finite). Since $J(A)$ is nilpotent, classical characteristic-free idempotent and matrix-unit lifting (e.g.\ \cite{Lam2001}) produces a unital $K$-algebra homomorphism $\prod_{i=1}^r M_{n_i}(K) \to_K A$, and Proposition~\ref{prop:peirce-collapse} gives the uniform bound $6$.
 \end{proof}
 
 \begin{corollary}[Morita non-invariance and base-change collapse]\label{cor:morita}
@@ -412,7 +412,7 @@ Determine the exact asymptotic growth rate of the involution width of $\zeta_{P_
 Does there exist a family of finite posets with bipartite Hasse graph ($\chi(\Hasse{P})=2$) having unbounded involution width over a field of characteristic~$2$?
 \end{problem}
 \begin{problem}
-For odd $n \ge 3$ and an infinite field $K$, is the exact uniform involution width of $\IAone{P}{M_n(K)}$ equal to $4$, $5$, or $6$?
+Determine the exact uniform involution width of $\IAone{P}{M_n(K)}$ for odd $n \ge 3$ and an infinite field $K$; in particular, can the upper bound $6$ of Proposition~\ref{prop:peirce-collapse} be lowered to $4$?
 \end{problem}
 
 \subsection*{Declaration of Generative AI Assistance}
@@ -423,13 +423,13 @@ This work was discovered, iteratively refined, and formally verified in Lean~4 u
 
 \bibitem{BDHS2023}
 M.~H.~Bien, T.~H.~Dung, N.~T.~T.~Ha, and T.~N.~Son,
-\emph{Involution width of $\mathrm{GL}_n(D)$ over division rings},
-Linear Algebra Appl. \textbf{679} (2023), 1--22.
+\emph{Involution widths of skew linear groups generated by involutions},
+Linear Algebra Appl. \textbf{679} (2023), 305--326.
 
-\bibitem{dSP2018}
+\bibitem{dSP2019}
 C.~de~Seguins~Pazzis,
-\emph{Products of involutions in $\mathrm{GL}_n(\mathbb{F})$},
-J. Algebra (2018), \texttt{arXiv:1808.01579v1}.
+\emph{Products of involutions in the stable general linear group},
+J. Algebra \textbf{530} (2019), 235--289.
 
 \bibitem{GHR1976}
 W.~H.~Gustafson, P.~R.~Halmos, and H.~Radjavi,
@@ -442,14 +442,14 @@ C.~C.~Harner and R.~C.~Entringer,
 J. Combin. Theory Ser.~B \textbf{13} (1972), 219--225.
 
 \bibitem{HLZ2017}
-X.~Hou, Y.~Li, and M.~Zheng,
-\emph{Products of involutions in upper triangular matrix groups},
-Linear Algebra Appl. \textbf{532} (2017), 305--323.
+X.~Hou, S.~Li, and Q.~Zheng,
+\emph{Expressing infinite matrices over rings as products of involutions},
+Linear Algebra Appl. \textbf{532} (2017), 257--265.
 
-\bibitem{HLZ2019}
-X.~Hou, Y.~Li, and M.~Zheng,
-\emph{Corrigendum to ``Products of involutions in upper triangular matrix groups''},
-Linear Algebra Appl. (2019), \texttt{doi:10.1016/j.laa.2019.11.013}.
+\bibitem{Hou2020}
+X.~Hou,
+\emph{Corrigendum to ``Expressing infinite matrices over rings as products of involutions''},
+Linear Algebra Appl. \textbf{587} (2020), 387--391.
 
 \bibitem{Lam2001}
 T.~Y.~Lam,
