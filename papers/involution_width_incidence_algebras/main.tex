@@ -1,0 +1,424 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{problem}[theorem]{Open Problem}
+
+\newcommand{\IA}[2]{I(#1,#2)}
+\newcommand{\IAone}[2]{I_1(#1,#2)}
+\newcommand{\Hasse}[1]{H(#1)}
+\newcommand{\charac}{\operatorname{char}}
+\newcommand{\height}{\operatorname{ht}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\title[Involution Width of Poset Incidence Algebras]{Involution Width of Poset Incidence Algebras:\\
+Extremal Height Functions, Bipartite Bottleneck Obstructions,\\
+and a Noncommutative Dichotomy}
+
+\author{deoxyszc}
+\address{Independent Researcher}
+\email{45086445+deoxyszc@users.noreply.github.com}
+
+\subjclass[2020]{15A23, 16S50, 06A07, 05C15, 68V20}
+\keywords{incidence algebra, involution width, product of involutions, Hasse diagram, chromatic number, bottleneck rank, semiprimary algebra, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+We determine the involution width of unit-diagonal and $\pm 1$-diagonal elements in the incidence algebra $\IA{P}{R}$ of a finite poset $P$ over commutative and noncommutative unital rings $R$, contrasting sharply with the classical constant bounds ($4$ in characteristic $\neq 2$, $5$ in characteristic $2$) for totally ordered upper-triangular matrix groups. Our main results answer three complementary questions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Exact extremal height functions in both characteristics.} For every height $h \ge 2$, the worst-case involution width over all finite posets of height at most $h$ is \emph{exactly} $1 + \lceil\log_2 h\rceil$ for elements with $U(x,x)^2 = 1$ over any field $K$ with $\charac K \neq 2$, and \emph{exactly} $\lceil\log_2 h\rceil$ for unit-diagonal elements over any nontrivial characteristic-$2$ ring without zero divisors. Both sharp bounds are attained simultaneously by the zeta function $\zeta_P$ of the same poset, yielding a uniform gap of $1$ between the two characteristics.
+  \item \emph{Bipartite Hasse graphs and bottleneck rank obstructions.} Although the covering-cut argument forces $k \ge 1 + \lceil\log_2 \chi(\Hasse{P})\rceil$ in characteristic $\neq 2$, bounding the chromatic number does not bound involution width: via a bottleneck outer-product rank bound and an explicit split-blowup subdivision poset, we show that for every field $K$ ($\charac K \neq 2$) and every $k \ge 1$, there exist finite posets $P$ with bipartite Hasse graph ($\chi(\Hasse{P}) = 2$) and height at most $2^k + 1$ whose zeta function $\zeta_P$ requires strictly more than $k$ (and at most $k+2$) involutions. In contrast, every $R$-Eulerian poset (including the Boolean lattices $B_n$ for $(2:R)\neq 0$, $n\ge 1$) has $\zeta_P$ of exact width $2$.
+  \item \emph{Noncommutative collapse and complete semiprimary classification.} Over any field $K$, a nontrivial finite-dimensional $K$-algebra $A$ (or any semiprimary $K$-algebra when $K$ is infinite) has uniformly bounded involution width across all finite posets $P$ if and only if $A$ is infinite and admits no ring homomorphism to a division ring, equivalently if and only if $A/J(A)$ has uniformly bounded width, equivalently if and only if every unit-diagonal element in $\IA{P}{A}$ is a product of at most $6$ involutions ($4$ when all matrix block sizes are even). For example, over $\mathbb{Q}$ involution width is unbounded across finite posets, whereas over $M_2(\mathbb{Q})$ four involutions suffice for every finite poset and three do not suffice. Every nontrivial finite unital associative ring has unbounded involution width.
+\end{enumerate}
+All main theorems have been machine-verified in Lean~4 using only standard Mathlib~4 (zero \texttt{sorry}, standard axioms only).
+\end{abstract}
+
+\maketitle
+
+% ====================================================================
+\section{Introduction}
+% ====================================================================
+
+Factoring matrices and group elements as short products of involutions ($A^2 = 1$) is a classical theme in linear algebra and group theory. Over any field $F$, Gustafson, Halmos, and Radjavi~\cite{GHR1976} proved that every matrix in $\mathrm{GL}_n(F)$ with determinant $\pm 1$ is a product of at most $4$ involutions. Restricting to totally ordered upper-triangular matrices $T_n(F)$ (and infinite upper-triangular matrices $UT_\infty(F)$), S\l{}owik~\cite{Slowik2013} and Hou, Li, and Zheng~\cite{HLZ2017,HLZ2019} established that every unit-diagonal (or $\pm 1$-diagonal) upper-triangular matrix factors into at most $4$ involutions when $\charac F \neq 2$ and at most $5$ when $\charac F = 2$—independent of the dimension $n$. More recently, de Seguins Pazzis~\cite{dSP2018} refined cyclic-matrix factorizations over arbitrary fields, and Bien, Dung, Ha, and Son~\cite{BDHS2023} studied involution widths in $\mathrm{GL}_n(D)$ over division rings $D$.
+
+A totally ordered chain $C_n$ is merely the simplest instance of a finite partially ordered set (poset) $P$. Replacing $C_n$ by a general finite poset $P$ replaces the algebra of upper-triangular matrices by the \emph{incidence algebra} $\IA{P}{R}$ of $P$ over a unital associative ring $R$, consisting of $P \times P$ matrices supported on pairs $(x,y)$ with $x \le y$. A natural question arises:
+\begin{quote}
+\emph{How does the involution width of $\IA{P}{R}$ depend on the combinatorics of the poset $P$ and on the algebraic structure of the coefficient ring $R$?}
+\end{quote}
+
+The answer reveals an unexpected interplay between poset combinatorics (Hasse diagram coloring, bottleneck rank, and height) and noncommutative ring theory (characteristic-$2$ nilpotent constraints, Wedderburn--Artin decomposition, and Jacobson radical invariance). A single concrete contrast captures the phenomenon:
+\begin{quote}
+Over $\mathbb{Q}$, the involution width of unit-diagonal elements in $\IA{P}{\mathbb{Q}}$ grows without bound as $P$ ranges over finite posets; passing to the Morita-equivalent ring $M_2(\mathbb{Q})$, \emph{four} involutions suffice for every finite poset $P$, and there exists a finite poset whose zeta function genuinely requires four.
+\end{quote}
+
+\subsection*{Main results}
+Throughout, the \emph{height} $\height(P)$ of a finite poset $P$ is the maximum cardinality of a chain in $P$ (equivalently, the least $h$ admitting a strictly monotone rank function $r : P \to \{0,\dots,h-1\}$). We denote by $\Hasse{P}$ the undirected Hasse (covering) graph of $P$, with edges $x \lessdot y$, and by $\zeta_P \in \IA{P}{R}$ the zeta element defined by $\zeta_P(x,y) = 1$ for $x \le y$ and $0$ otherwise. We say $U \in \IA{P}{R}$ has \emph{involution width at most $k$} if $U = A_1 \cdots A_k$ with $A_i \in \IA{P}{R}$ and $A_i^2 = 1$.
+
+\begin{theorem}[Exact extremal height functions; Theorems~\ref{thm:height-upper} and~\ref{thm:extremal-height}]\label{thm:intro-extremal}
+Let $h \ge 2$ be an integer.
+\begin{enumerate}[label=(\alph*)]
+  \item Let $K$ be a field with $\charac K \neq 2$. For every finite poset $P$ with $\height(P) \le h$ and every $U \in \IA{P}{K}$ satisfying $U(x,x)^2 = 1$ for all $x \in P$, $U$ is a product of $1 + \lceil\log_2 h\rceil$ involutions in $\IA{P}{K}$. Moreover, there exists a finite poset $P$ of height $h$ whose zeta function $\zeta_P$ is not a product of $\lceil\log_2 h\rceil$ or fewer involutions.
+  \item Let $R$ be a nontrivial unital ring with $(2:R)=0$ and no zero divisors. For every finite poset $P$ with $\height(P) \le h$ and every unit-diagonal $U \in \IAone{P}{R}$, $U$ is a product of $\lceil\log_2 h\rceil$ involutions in $\IA{P}{R}$. Moreover, on the same poset $P$ of height $h$, $\zeta_P$ is not a product of $\lceil\log_2 h\rceil - 1$ or fewer involutions.
+\end{enumerate}
+\end{theorem}
+
+In particular, in contrast to the totally ordered upper-triangular case (where $\charac 2$ has bound $5 > 4$), the worst-case involution width over posets of height $\le h$ is \emph{strictly smaller by $1$} in characteristic $2$.
+
+\begin{theorem}[Bipartite Hasse unboundedness via bottleneck rank; Theorem~\ref{thm:bipartite-tight}]\label{thm:intro-bipartite}
+Let $K$ be a field with $\charac K \neq 2$. While every $k$-involution factorization of $\zeta_P$ forces $\chi(\Hasse{P}) \le 2^{k-1}$, bounding the chromatic number does not bound involution width: for every integer $k \ge 1$, there exists a finite poset $P$ with bipartite Hasse graph ($\chi(\Hasse{P}) = 2$) and $\height(P) \le 2^k + 1$ such that $\zeta_P \in \IA{P}{K}$ requires strictly more than $k$ (and at most $k+2$) involutions.
+\end{theorem}
+
+\begin{theorem}[Semiprimary and finite-dimensional classification; Theorems~\ref{thm:semiprimary-tfae} and~\ref{thm:exact-width-4}]\label{thm:intro-noncomm}
+Let $K$ be a field and $A$ a nontrivial finite-dimensional $K$-algebra (or let $K$ be infinite and $A$ any semiprimary $K$-algebra). Then the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $\IAone{P}{A}$ has uniformly bounded involution width across all finite posets $P$;
+  \item $\IAone{P}{A/J(A)}$ has uniformly bounded involution width across all finite posets $P$;
+  \item $A$ is infinite and admits no unital ring homomorphism $A \to D$ to any division ring $D$;
+  \item every $U \in \IAone{P}{A}$ over every finite poset $P$ is a product of at most $6$ involutions.
+\end{enumerate}
+Furthermore, every nontrivial finite unital associative ring has unbounded involution width across finite posets; and for any division ring $D$ with $\charac D \neq 2$ and infinite center, the uniform involution width of $\IAone{P}{M_2(D)}$ is \emph{exactly} $4$ (and likewise equals $4$ for any $K$-algebra sandwiched between an even matrix product $\prod M_{2m_i}(K)$ and $M_2(D)$, such as $M_2(\mathbb{Q}[\varepsilon]/(\varepsilon^2))$ or $M_2(\mathbb{Q}[X])$).
+\end{theorem}
+
+\subsection*{Organization and formalization}
+Section~\ref{sec:prelim} sets up incidence algebras and proves the general height upper bounds over arbitrary unital rings. Section~\ref{sec:chromatic} establishes the characteristic-$\neq 2$ covering-cut coloring bound and its Shift-poset consequence. Section~\ref{sec:bottleneck} develops the bottleneck outer-product rank obstruction, proves Theorem~\ref{thm:intro-bipartite}, and contrasts it with $R$-Eulerian posets and Boolean lattices. Section~\ref{sec:char2} introduces the characteristic-$2$ unique-intermediate covering-path obstruction and proves Theorem~\ref{thm:intro-extremal} and commutative-ring unboundedness. Section~\ref{sec:noncomm} proves the all-characteristic commutator-trace obstruction, finite-ring unboundedness, Peirce-block Sylvester collapse, and Theorem~\ref{thm:intro-noncomm}. Section~\ref{sec:lean} documents the self-contained Mathlib~4 formalization and gives a transparent declaration of AI assistance.
+
+% ====================================================================
+\section{Preliminaries and Universal Height Upper Bounds}\label{sec:prelim}
+% ====================================================================
+
+Let $P$ be a finite poset and $R$ a unital associative ring. The \emph{incidence algebra} $\IA{P}{R}$ consists of functions $f : P \times P \to R$ such that $f(x,y) = 0$ whenever $x \not\le y$, equipped with pointwise addition and convolution multiplication
+\[
+  (f \cdot g)(x,y) = \sum_{x \le z \le y} f(x,z)\, g(z,y).
+\]
+Its identity is $\delta(x,y) = 1$ if $x=y$ and $0$ otherwise, and its \emph{zeta element} is $\zeta_P(x,y) = 1$ if $x \le y$ and $0$ otherwise. We write $\IAone{P}{R} := \{U \in \IA{P}{R} \mid \forall x \in P,\; U(x,x)=1\}$ for the group of unit-diagonal elements, and $\IA{\pm 1}{P,R}$ for elements satisfying $U(x,x)^2 = 1$ for all $x \in P$.
+
+\begin{theorem}[Universal height upper bounds]\label{thm:height-upper}
+Let $P$ be a finite poset, $R$ an arbitrary unital ring, and $m \in \mathbb{N}$. Suppose $P$ admits a strictly monotone rank function $r : P \to \{0,\dots,2^m - 1\}$ (i.e.\ $\height(P) \le 2^m$).
+\begin{enumerate}[label=(\alph*)]
+  \item Every $U \in \IA{P}{R}$ satisfying $U(x,x)^2 = 1$ for all $x \in P$ is a product of $m + 1$ involutions in $\IA{P}{R}$.
+  \item If $(2:R) = 0$, $m \ge 1$, and $U \in \IAone{P}{R}$, then $U$ is a product of $m$ involutions in $\IA{P}{R}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $m$. For (a), when $m = 0$, $P$ is an antichain, so $U$ is diagonal with $U(x,x)^2 = 1$, hence $U$ itself is an involution. For the inductive step $m \to m+1$, partition $P$ into the lower set $P_0 = \{x \mid r(x) < 2^m\}$ and the upper set $P_1 = \{x \mid r(x) \ge 2^m\}$. Both $P_0$ and $P_1$ admit strictly monotone rank functions into $\{0,\dots,2^m-1\}$. By the induction hypothesis, the restrictions of $U$ factor as $U|_{P_0} = A_0 \cdots A_m$ and $U|_{P_1} = B_0 \cdots B_m$ into involutions. Define block-diagonal involutions $M_i = \diag(A_i, B_i)$ for $i < m$, and absorb the sign flip into the last factor by setting $M_m = \diag(A_m, -B_m)$ (note $(-B_m)^2 = B_m^2 = 1$ in any unital ring $R$). Then $M_{m+1} := (M_m \cdots M_0)\, U$ satisfies $(M_0 \cdots M_m)\, M_{m+1} = U$, while on $P_0 \times P_0$ it restricts to $I$, on $P_1 \times P_1$ to $-I$, and on $P_1 \times P_0$ to $0$. Direct block multiplication shows $M_{m+1}^2 = 1$.
+
+For (b), when $m = 1$ ($r : P \to \{0,1\}$) and $(2:R)=0$, every $U \in \IAone{P}{R}$ already satisfies $U^2 = 1$ because $(U^2)(x,y) = U(x,y) + U(x,y) = 0$ for $x < y$. The same halving induction yields $m$ factors for all $m \ge 1$.
+\end{proof}
+
+Since $\height(P) \le 2^{\lceil\log_2 \height(P)\rceil}$, Theorem~\ref{thm:height-upper} gives the uniform upper bounds $1 + \lceil\log_2 \height(P)\rceil$ in general and $\lceil\log_2 \height(P)\rceil$ in characteristic~$2$ (for $\height(P) \ge 2$).
+
+% ====================================================================
+\section{Covering-Cut Coloring Lower Bound}\label{sec:chromatic}
+% ====================================================================
+
+We write $x \lessdot y$ if $x < y$ and there is no $z \in P$ with $x < z < y$. The undirected \emph{Hasse graph} $\Hasse{P}$ has vertex set $P$ and edges $\{x,y\}$ whenever $x \lessdot y$.
+
+\begin{proposition}[Covering-cut coloring bound]\label{prop:covering-cut}
+Let $K$ be a field with $\charac K \neq 2$, and let $P$ be a finite poset with at least one covering relation. If $\zeta_P = A_1 \cdots A_k$ is a product of $k$ involutions in $\IA{P}{K}$, then $k \ge 1$ and $\Hasse{P}$ is $2^{k-1}$-colorable, i.e.\ $k \ge 1 + \lceil\log_2 \chi(\Hasse{P})\rceil$.
+\end{proposition}
+
+\begin{proof}
+For each involution $A_i$ and each $x \in P$, $s_i(x) := A_i(x,x) \in \{1,-1\}$. Whenever $x \lessdot y$, the $(x,y)$-entry of $A_i^2 = 1$ gives $(s_i(x) + s_i(y))\, A_i(x,y) = 0$. Since $\charac K \neq 2$, if $s_i(x) = s_i(y)$ then $A_i(x,y) = 0$. If $s_i(x) = s_i(y)$ for all $i = 1,\dots,k$, then every $A_i(x,y) = 0$, forcing $(A_1 \cdots A_k)(x,y) = 0 \neq 1 = \zeta_P(x,y)$, a contradiction. Moreover, $\prod_{i=1}^k s_i(x) = \zeta_P(x,x) = 1$, so $s_k(x)$ is uniquely determined by $(s_1(x),\dots,s_{k-1}(x))$. Thus $x \mapsto (s_1(x),\dots,s_{k-1}(x)) \in \{1,-1\}^{k-1}$ is a proper $2^{k-1}$-coloring of $\Hasse{P}$.
+\end{proof}
+
+Applying Proposition~\ref{prop:covering-cut} to the interval shift poset $P_n = \{(a,b) \in \{0,\dots,n-1\}^2 \mid a < b\}$ with $(a,b) < (c,d) \iff b \le c$—whose Hasse graph is the Erd\H{o}s--Hajnal shift graph $Sh_2(n)$ with $n \le 2^{\chi(Sh_2(n))}$—immediately refutes extending S\l{}owik's constant bound $4$ from chains to general finite posets: $\zeta_{P_{2^{2^m}+1}}$ cannot be expressed as a product of $m+1$ involutions.
+
+% ====================================================================
+\section{Bottleneck Outer-Product Rank and Bipartite Hasse Unboundedness}\label{sec:bottleneck}
+% ====================================================================
+
+When $\chi(\Hasse{P}) = 2$, Proposition~\ref{prop:covering-cut} yields only the trivial lower bound $k \ge 2$. To detect complexity invisible to Hasse coloring, we introduce a rank obstruction across narrow intermediate bottlenecks.
+
+\begin{theorem}[Bottleneck outer-product decomposition]\label{thm:bottleneck}
+Let $K$ be a field with $\charac K \neq 2$, $P$ a finite poset, and $S, T, M \subseteq P$ subsets such that $S \cap M = \emptyset$, $T \cap M = \emptyset$, $x \neq y$ for all $x \in S, y \in T$, and every strict intermediate $z \in P$ with $x < z < y$ ($x \in S, y \in T$) lies in $M$. Let $A_0, \dots, A_{k-1} \in \IA{P}{K}$ be involutions and $s_0, \dots, s_{k-1} \in \{1,-1\}$ such that $A_i(x,x) = s_i$ for all $x \in S$ and $A_i(y,y) = s_i$ for all $y \in T$. Then there exist functions $p, q : (\{0,\dots,k-1\} \times M) \times P \to K$ such that for \emph{all} $x \in S$ and $y \in T$ (whether or not $x \le y$),
+\[
+  (A_0 \cdots A_{k-1})(x,y) = \sum_{i=0}^{k-1} \sum_{m \in M} p(i,m; x)\, q(i,m; y).
+\]
+In particular, the $S \times T$ submatrix of $A_0 \cdots A_{k-1}$ has rank at most $k\,|M|$.
+\end{theorem}
+
+\begin{proof}
+Set $P_j = A_0 \cdots A_{j-1}$ and $c_j = \prod_{i<j} s_i$. For each $x \in S, y \in T$:
+\begin{itemize}
+  \item If $x \not\le y$, then by transitivity no $z$ satisfies $x \le z \le y$, so $P_{j+1}(x,y) = 0 = s_j P_j(x,y)$ and every intermediate term vanishes.
+  \item If $x < y$, expanding $(A_j^2)(x,y) = 0$ yields $2 s_j A_j(x,y) = -\sum_{m \in M} A_j(x,m) A_j(m,y)$, whence $A_j(x,y) = -\frac{s_j}{2}\sum_{m \in M} A_j(x,m) A_j(m,y)$. Substituting into $P_{j+1}(x,y) = c_j A_j(x,y) + s_j P_j(x,y) + \sum_{m \in M} P_j(x,m) A_j(m,y)$ gives
+  \[
+    P_{j+1}(x,y) = s_j P_j(x,y) + \sum_{m \in M} \Bigl(P_j(x,m) - \frac{c_j s_j}{2} A_j(x,m)\Bigr) A_j(m,y).
+  \]
+\end{itemize}
+Induction on $j$ yields the stated $k|M|$-term outer-product decomposition.
+\end{proof}
+
+\begin{lemma}[$J-I$ rank lower bound]\label{lem:j-minus-i}
+Let $K$ be any field, $T_0$ and $\iota$ finite sets, and $p, q : \iota \times T_0 \to K$. If for all $t, t' \in T_0$,
+\[
+  (1 - \delta_{t,t'}) = \sum_{r \in \iota} p(r,t)\, q(r,t'),
+\]
+then $|T_0| \le 1 + |\iota|$.
+\end{lemma}
+
+\begin{proof}
+Consider the linear map $\Phi : K^{T_0} \to K \times K^\iota$ sending $w$ to $\bigl(\sum_{t'} w(t'),\; (r \mapsto \sum_{t'} q(r,t') w(t'))\bigr)$. If $\Phi(w) = 0$, then for every $t \in T_0$,
+\[
+  -w(t) = \sum_{t' \in T_0} (1 - \delta_{t,t'}) w(t') = \sum_{r \in \iota} p(r,t) \sum_{t' \in T_0} q(r,t') w(t') = 0.
+\]
+Hence $\Phi$ is injective, so $|T_0| \le 1 + |\iota|$.
+\end{proof}
+
+To defeat $2$-colorability, we construct the \emph{split-blowup subdivision} $\mathrm{SplitBlowSub}(Q, d)$ of a finite poset $Q$ with parameter $d \ge 2$. Let $E = \{(u,v) \in Q^2 \mid u \lessdot_Q v\}$ and $B = \{0,1\}^d$. The vertex set is $(Q \times B) \sqcup (E \times \{0,\dots,d-1\} \times \{0,1\})$, with strict order:
+\begin{enumerate}[label=(\arabic*)]
+  \item $(u,s) < (v,t)$ iff $(u <_Q v \text{ and } u \not\lessdot_Q v)$ or $(u \lessdot_Q v \text{ and } s \neq t)$;
+  \item $(u,s) < (e, i, b)$ iff $u <_Q e_1$ or $(u = e_1 \text{ and } s_i = b)$;
+  \item $(e, i, b) < (v, t)$ iff $e_2 <_Q v$ or $(e_2 = v \text{ and } t_i \neq b)$;
+  \item $(e, i, b) < (e', j, c)$ iff $e_2 <_Q e'_1$ or $(e_2 = e'_1 \text{ and } (i,b) \neq (j,c))$.
+\end{enumerate}
+
+Whenever $u \lessdot_Q v$ and $s \neq t$, there exists $i$ with $s_i \neq t_i$, so $(e, i, s_i)$ lies strictly between $(u,s)$ and $(v,t)$. Hence no covering edge connects two vertices in $Q \times B$ or two vertices in $E \times \{0,\dots,d-1\} \times \{0,1\}$; assigning color $0$ to the first part and $1$ to the second shows $\chi(\Hasse{\mathrm{SplitBlowSub}(Q,d)}) = 2$ (provided $E \neq \emptyset$). Moreover, for each $e = (u,v) \in E$, the strict intermediates between $\{u\}\times B$ and $\{v\}\times B$ are precisely the $2d$ vertices $M_e = \{e\}\times\{0,\dots,d-1\}\times\{0,1\}$, and $\zeta_P((u,s),(v,t)) = 1 - \delta_{s,t}$. Finally, $\height(\mathrm{SplitBlowSub}(Q,d)) \le 2\height(Q) - 1$.
+
+\begin{theorem}[Bipartite Hasse unboundedness with tight height bound]\label{thm:bipartite-tight}
+Let $K$ be a field with $\charac K \neq 2$ and let $k \ge 1$. There exists a finite poset $P$ such that $\chi(\Hasse{P}) = 2$, $\height(P) \le 2^k + 1$, and $\zeta_P \in \IA{P}{K}$ is not a product of $k$ or fewer involutions (while factoring into $k+2$ involutions by Theorem~\ref{thm:height-upper}).
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Take $Q$ to be a finite poset with $\chi(\Hasse{Q}) > 2^{k-1}$ and $\height(Q) = 2^{k-1} + 1$ (specifically the Zykov poset $\mathrm{ZykovPoset}(2^{k-1})$ of Section~\ref{sec:char2}, or via~\cite{TW2013}). Choose $d$ large enough that $2^d / 2^{k-1} > 1 + 2kd$ (with a pigeonhole alignment across the covering edges). If $\zeta_P = A_0 \cdots A_{k-1}$ on $P = \mathrm{SplitBlowSub}(Q,d)$, each $u \in Q$ has a majority sign tuple $\sigma(u) \in \{1,-1\}^{k-1}$ attained on a subset $S_u \subseteq B$ of size $\ge 2^d / 2^{k-1}$. Since $\chi(\Hasse{Q}) > 2^{k-1}$, some covering edge $e = (u,v) \in E$ has $\sigma(u) = \sigma(v)$. Choosing $d$ so that $S_u \cap S_v$ is large (via pigeonhole over pairs of sign tuples) yields a common subset $T_0 \subseteq B$ with $|T_0| > 1 + 2kd$ on which all $A_i$ have constant diagonal signs across $\{u\}\times T_0$ and $\{v\}\times T_0$, contradicting Theorem~\ref{thm:bottleneck} and Lemma~\ref{lem:j-minus-i}.
+\end{proof}
+
+In sharp contrast within the same class $\chi(\Hasse{P}) = 2$, any graded poset whose alternating rank sum vanishes in $R$ on every nontrivial interval satisfies $(D_\rho \zeta_P)^2 = 1$ (where $D_\rho = \diag((-1)^{\rho(x)})$), giving width $\le 2$:
+
+\begin{proposition}[$R$-Eulerian dichotomy and Boolean lattices]\label{prop:eulerian}
+Let $R$ be a unital ring and $\rho : P \to \mathbb{N}$. Then $(D_\rho \zeta_P)^2 = 1$ in $\IA{P}{R}$ if and only if $\sum_{a \le x \le b} (-1)^{\rho(x)} = 0$ in $R$ for all $a < b$ (which coincides with classical integer Eulerianness when $\charac R = 0$ and is strictly weaker in positive characteristic). In particular, whenever $(2:R) \neq 0$ and $n \ge 1$, the Boolean lattice $B_n$ has $\height(B_n) = n+1$ and $\chi(\Hasse{B_n}) = 2$, yet $\zeta_{B_n}$ has exact involution width $2$.
+\end{proposition}
+
+% ====================================================================
+\section{Characteristic-$2$ Path Coloring and Exact Extremal Height}\label{sec:char2}
+% ====================================================================
+
+When $(2:R) = 0$, every involution $A$ with diagonal $1$ satisfies $A = I + N$ with $N^2 = 0$, so diagonal sign methods disappear completely. Instead, the constraint migrates to $2$-step covering paths.
+
+Define the \emph{unique-intermediate covering-path graph} $\mathrm{uniqLineGraph}(P)$ whose vertices are covering pairs $(x,y)$ ($x \lessdot y$), with an undirected edge between $(a,b)$ and $(b,c)$ whenever $a \lessdot b \lessdot c$ and $\{w \in P \mid a < w < c\} = \{b\}$.
+
+\begin{theorem}[Characteristic-$2$ covering-path obstruction]\label{thm:char2-obstruction}
+Let $R$ be a nontrivial unital ring with $(2:R) = 0$ and no zero divisors, and let $P$ be a finite poset.
+\begin{enumerate}[label=(\alph*)]
+  \item If $U \in \IA{P}{R}$ is nonzero on every covering edge $x \lessdot y$ (in particular, $U = \zeta_P$) and $U$ is a product of $k$ involutions in $\IA{P}{R}$, then $\mathrm{uniqLineGraph}(P)$ is $k$-colorable.
+  \item If every $2$-step covering path $a \lessdot b \lessdot c$ in $P$ has unique intermediate $b$, then $k$-colorability of $\mathrm{uniqLineGraph}(P)$ implies $\chi(\Hasse{P}) \le 2^k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Write $U = A_1 \cdots A_k$ with $A_i^2 = 1$. Since $(2:R)=0$ and $R$ has no zero divisors, $A_i(x,x)^2 = 1 \implies (A_i(x,x)-1)^2 = 0 \implies A_i(x,x) = 1$. For any covering edge $x \lessdot y$, $(A_1 \cdots A_k)(x,y) = \sum_{i=1}^k A_i(x,y) = U(x,y) \neq 0$, so we may assign to $(x,y)$ an index $c(x,y) \in \{1,\dots,k\}$ with $A_{c(x,y)}(x,y) \neq 0$. If $a \lessdot b \lessdot c$ has unique intermediate $b$, the $(a,c)$-entry of $A_i^2 = 1$ reduces to $A_i(a,c) + A_i(a,b) A_i(b,c) + A_i(a,c) = A_i(a,b) A_i(b,c) = 0$. Since $R$ has no zero divisors, $A_i(a,b)$ and $A_i(b,c)$ cannot both be nonzero, so $c(a,b) \neq c(b,c)$.
+
+(b) Given a proper $k$-coloring $c$ of $\mathrm{uniqLineGraph}(P)$, map each vertex $v \in P$ to the subset $S(v) := \{c(u,v) \mid u \lessdot v\} \subseteq \{1,\dots,k\}$ (Harner--Entringer~\cite{HE1972}). For any covering edge $v \lessdot w$, $c(v,w) \in S(w)$, whereas $c(v,w) \notin S(v)$ because any $u \lessdot v$ forms a $2$-step covering path $u \lessdot v \lessdot w$ with unique intermediate $v$, forcing $c(u,v) \neq c(v,w)$. Hence $S(v) \neq S(w)$, giving a proper $2^k$-coloring of $\Hasse{P}$.
+\end{proof}
+
+\begin{remark}[Extremal poset witnesses]\label{rem:zykov}
+By Theorem~2.7 of Trotter and Wang~\cite{TW2013}, for any integers $r, g \ge 2$ there exists a finite poset $P$ of exact height $r$, Hasse chromatic number $r$, and covering-graph girth at least $g$. Choosing $r = h$ and $g > h + 1$ automatically guarantees the unique-intermediate property for all $2$-step covering paths (a second intermediate $b'$ between $a$ and $c$ would yield a saturated $a$--$c$ chain avoiding $b$ of length $\le h-1$, closing a cycle of length $\le h+1$). In our Lean formalization we also construct an explicit self-contained recursive family $\mathrm{ZykovPoset}(n)$ ($n \ge 0$) with $\height = n+1$, $\chi(\Hasse{\cdot}) = n+1$, and the global unique-intermediate property.
+\end{remark}
+
+Combining Theorem~\ref{thm:height-upper}, Proposition~\ref{prop:covering-cut}, Theorem~\ref{thm:char2-obstruction}, and Remark~\ref{rem:zykov} yields Theorem~\ref{thm:intro-extremal} immediately:
+
+\begin{theorem}[Exact extremal height functions]\label{thm:extremal-height}
+For every $h \ge 2$:
+\begin{enumerate}[label=(\alph*)]
+  \item Over any field $K$ with $\charac K \neq 2$, the worst-case involution width of $U \in \IA{\pm 1}{P,K}$ across all finite posets of height $\le h$ is exactly $1 + \lceil\log_2 h\rceil$, attained by $\zeta_P$ on $P = \mathrm{ZykovPoset}(h-1)$.
+  \item Over any nontrivial unital ring $R$ with $(2:R) = 0$ and no zero divisors, the worst-case involution width of $U \in \IAone{P}{R}$ across all finite posets of height $\le h$ is exactly $\lceil\log_2 h\rceil$, attained by $\zeta_P$ on the same poset $P = \mathrm{ZykovPoset}(h-1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[All nontrivial commutative rings]\label{cor:comm-ring}
+For every nontrivial commutative ring $R$ and every $k \in \mathbb{N}$, quotienting by a maximal ideal $\mathfrak{m}$ (Krull's theorem) pushes $\IA{P}{R}$ to $\IA{P}{R/\mathfrak{m}}$ and proves that $\zeta_P$ on $P = \mathrm{ZykovPoset}(2^k)$ is not a product of $k$ or fewer involutions in $\IA{P}{R}$ (and factors into $k+2$ involutions).
+\end{corollary}
+
+% ====================================================================
+\section{Noncommutative Rings, Semiprimary Classification, and Exact Width~$4$}\label{sec:noncomm}
+% ====================================================================
+
+We now drop commutativity completely.
+
+\subsection{All-characteristic commutator-trace obstruction and finite rings}
+
+\begin{lemma}[Commutator-trace $2$-path obstruction]\label{lem:trace-obstruction}
+Let $R$ be a unital ring, $M$ an abelian group, $\tau : R \to M$ a cyclic additive map ($\tau(ab) = \tau(ba)$), and $e \in R$ an idempotent ($e^2 = e$) with $\tau(e) \neq 0$. Let $P$ be a finite poset, let $U = \mathrm{constUpper}(e) \in \IAone{P}{R}$ (diagonal $1$, all strict upper entries equal to $e$), and suppose $U = A_1 \cdots A_k$ for involutions $A_i \in \IA{P}{R}$. If $x \lessdot y \lessdot z$ is a $2$-step covering path with unique intermediate $y$, then it is impossible that $(A_i(x,x), A_i(y,y), A_i(x,y)) = (A_i(y,y), A_i(z,z), A_i(y,z))$ for all $i = 1,\dots,k$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+If every factor $A_i$ has identical local triple $(d_i, d_i, a_i)$ on $(x,y)$ and $(y,z)$, then expanding $(A_1 \cdots A_k)(x,z)$ and using $d_i^2 = 1$, $d_i a_i + a_i d_i = 0$ on $(A_i^2)(x,y) = 0$, and cyclic invariance of $\tau$ forces $\tau(e) = \tau(e^2) = 2\,\tau(e)$ (with no division by $2$), hence $\tau(e) = 0$, contradiction.
+\end{proof}
+
+\begin{theorem}[All nontrivial finite unital rings are unbounded]\label{thm:finite-ring}
+For every nontrivial finite unital associative ring $R$ and every $k \in \mathbb{N}$, there exist a finite poset $P$ and $U \in \IAone{P}{R}$ that cannot be expressed as a product of $k$ or fewer involutions in $\IA{P}{R}$.
+\end{theorem}
+
+\begin{proof}
+Quotienting $R$ by a maximal two-sided ideal yields a finite simple ring, which by Wedderburn--Artin and Wedderburn's Little Theorem is isomorphic to $M_n(\mathbb{F}_q)$ for a finite field $\mathbb{F}_q$ and $n \ge 1$. Taking the matrix trace $\tau = \operatorname{tr}$ and rank-$1$ projection $e = E_{00}$ gives $\tau(e) = 1 \neq 0$ even when $\charac \mathbb{F}_q \mid n$ or $\charac \mathbb{F}_q = 2$. By Lemma~\ref{lem:trace-obstruction}, any $k$-involution factorization of $\mathrm{constUpper}(e)$ induces a proper $|M_n(\mathbb{F}_q)|^{3k}$-coloring of $\mathrm{uniqLineGraph}(P)$, contradicting $\chi(\Hasse{\mathrm{ZykovPoset}(N)}) = N+1$ for $N = 2^{|M_n(\mathbb{F}_q)|^{3k}}$.
+\end{proof}
+
+\subsection{Peirce-block Sylvester collapse and semiprimary classification}
+
+\begin{proposition}[Peirce-block Sylvester collapse]\label{prop:peirce-collapse}
+Let $K$ be an infinite field, $n_1,\dots,n_r \ge 2$, and let $\Phi : \prod_{i=1}^r M_{n_i}(K) \to_K A$ be a unital $K$-algebra homomorphism into any $K$-algebra $A$. Then for every finite poset $P$ and every $U \in \IAone{P}{A}$, $U$ is a product of at most $6$ involutions in $\IA{P}{A}$ (and at most $4$ if every $n_i$ is even).
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+Because $K$ is infinite, for each vertex $x \in P$ and each block $i$ we pick a determinant-$1$ diagonal matrix $\Lambda_{x,i} \in M_{n_i}(K)$ whose diagonal entries are pairwise distinct across all $(x,i)$ (for even $n_i$, in reciprocal pairs $(a,a^{-1})$). By~\cite[Proposition~3.7]{dSP2018} (and directly via coordinate-pair swaps for even $n_i$, or via an explicit characteristic-free $M_3(K)$ factorization as in our Lean proof), each $\Lambda_{x,i}$ factors into $3$ involutions ($2$ for even $n_i$), assembling into a diagonal element $\Lambda \in \IA{P}{A}$ of width $\le 3$ ($\le 2$). Decomposing $A$ into Peirce blocks via the images of the matrix-unit idempotents, the equation $(\Lambda U) T = T \Lambda$ reduces recursively on intervals $x < y$ to scalar equations $(\lambda_{x,i,a} - \lambda_{y,j,b})\, T_{xy}^{(i,a;j,b)} = \mathrm{RHS}$ with nonzero scalar differences, yielding $T \in \IAone{P}{A}$. Hence $U = \Lambda^{-1} (T \Lambda T^{-1})$ is a product of at most $6$ (resp.\ $4$) involutions.
+\end{proof}
+
+\begin{theorem}[Complete classification for semiprimary and finite-dimensional algebras]\label{thm:semiprimary-tfae}
+Let $K$ be an infinite field and $A$ a semiprimary $K$-algebra (or let $K$ be an arbitrary field and $A$ a nontrivial finite-dimensional $K$-algebra). Then the following are equivalent:
+\begin{enumerate}[label=(\roman*)]
+  \item $\IAone{P}{A}$ has uniformly bounded involution width across all finite posets $P$;
+  \item $\IAone{P}{A/J(A)}$ has uniformly bounded involution width across all finite posets $P$;
+  \item $A$ is infinite and there is no unital ring homomorphism $A \to D$ to any division ring $D$;
+  \item every $U \in \IAone{P}{A}$ over every finite poset $P$ is a product of at most $6$ involutions.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+(iv)$\Rightarrow$(i)$\Rightarrow$(ii) are immediate. For (ii)$\Rightarrow$(iii), if $A$ is finite then Theorem~\ref{thm:finite-ring} gives unboundedness; if $A \to D$ is a ring homomorphism to a division ring $D$, Theorem~\ref{thm:extremal-height} (extended to arbitrary division rings $D$) gives unboundedness. For (iii)$\Rightarrow$(iv), $A/J(A)$ is semisimple Artinian and hence by Wedderburn--Artin is a finite product $\prod_{i=1}^r M_{n_i}(D_i)$ of matrix rings over division rings; condition (iii) forces $n_i \ge 2$ for every $i$ and $K$ infinite (since $A$ is finite-dimensional over $K$ when $K$ is finite). Since $J(A)$ is nilpotent, classical characteristic-free idempotent and matrix-unit lifting (e.g.\ \cite{Lam2001}) produces a unital $K$-algebra homomorphism $\prod_{i=1}^r M_{n_i}(K) \to_K A$, and Proposition~\ref{prop:peirce-collapse} gives the uniform bound $6$.
+\end{proof}
+
+\begin{corollary}[Morita non-invariance and base-change collapse]\label{cor:morita}
+For any infinite field $K$ and $n \ge 2$, $\IAone{P}{K}$ has unbounded involution width whereas the Morita-equivalent $\IAone{P}{M_n(K)}$ has width $\le 4$ ($n$ even) or $\le 6$ ($n$ odd). For any finite field $K$, infinite extension $L/K$, $n \ge 2$, and $k \in \mathbb{N}$, there exist $P$ and $U \in \IAone{P}{M_n(K)}$ of width $> k$ whose image in $\IAone{P}{M_n(L)}$ has width $\le 4$ or $\le 6$.
+\end{corollary}
+
+\subsection{Exact uniform involution width~$4$ for $M_2(D)$ and sandwiched algebras}
+
+\begin{lemma}[Determinant-free $3$-involution rigidity in $M_2(D)$]\label{lem:m2-rigidity}
+Let $D$ be a division ring with $\charac D \neq 2$. If $R_1, R_2, R_3 \in M_2(D)$ are involutions satisfying $R_1 R_2 R_3 = I_2$, then at least one of $R_1, R_2, R_3$ belongs to $\{I_2, -I_2\}$.
+\end{lemma}
+
+\begin{proof}[Proof idea]
+If none of $R_1, R_2, R_3$ is scalar, each $R_i$ has a $1$-dimensional $+1$-eigenspace and a $1$-dimensional $-1$-eigenspace over $D$ (using $\charac D \neq 2$). Since $R_1 R_2 = R_3$ is an involution, $R_1$ and $R_2$ conjugate into anti-commuting / dihedral normal form in $M_2(D)$, forcing $(R_1 R_2)^2 = I_2$ to fail unless two eigenspaces coincide—which forces $R_3 \in \{I_2, -I_2\}$.
+\end{proof}
+
+\begin{theorem}[Exact uniform width $4$]\label{thm:exact-width-4}
+Let $D$ be a division ring with $\charac D \neq 2$ and infinite center.
+\begin{enumerate}[label=(\alph*)]
+  \item For any finite poset $P$, if $\zeta_P \in \IAone{P}{M_2(D)}$ is a product of $3$ involutions, then $\Hasse{P}$ is $12$-colorable.
+  \item Evaluating on $\mathrm{ZykovPoset}(12)$ ($\chi = 13$) proves that $\IAone{P}{M_2(D)}$ has exact uniform involution width~$4$ across all finite posets.
+  \item More generally, if $K$ is an infinite field and $A$ is any $K$-algebra admitting a unital $K$-algebra map $\Phi : \prod_{i=1}^r M_{2m_i}(K) \to_K A$ ($m_i \ge 1$) and a unital ring homomorphism $\pi : A \to M_2(D)$ (such as $M_2(\mathbb{Q}[\varepsilon]/(\varepsilon^2))$ or $M_2(\mathbb{Q}[X])$), then $\IAone{P}{A}$ has exact uniform involution width~$4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea]
+If $\zeta_P = A_1 A_2 A_3$ in $\IAone{P}{M_2(D)}$, then at every $x \in P$ the diagonal blocks satisfy $A_1(x,x) A_2(x,x) A_3(x,x) = I_2$, so by Lemma~\ref{lem:m2-rigidity} at least one index $j(x) \in \{1,2,3\}$ has $A_{j(x)}(x,x) = \varepsilon(x) I_2$ ($\varepsilon(x) \in \{1,-1\}$). Tracking the scalar index, sign, and non-scalar compatibility along covering edges $x \lessdot y$ produces a proper $12$-coloring of $\Hasse{P}$. Combining with Proposition~\ref{prop:peirce-collapse} and $\mathrm{ZykovPoset}(12)$ gives exact width~$4$.
+\end{proof}
+
+% ====================================================================
+\section{Lean~4 Formalization and Open Problems}\label{sec:lean}
+% ====================================================================
+
+Every theorem in Sections~\ref{sec:prelim}--\ref{sec:noncomm} has been formally verified in Lean~4 using only standard Mathlib~4 (no external formal libraries, zero \texttt{sorry}, and transitive axiom dependence strictly restricted to \texttt{[propext, Classical.choice, Quot.sound]}). Table~\ref{tab:lean-map} maps the paper's main theorems to their exact Lean declarations in the public repository\footnote{\url{https://github.com/deoxyszc/LeanCollider/tree/main/discoveries/D005_4_incidence_algebra_semiprimary_jacobson_exact_width_four}}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Module & Declaration Name \\
+\midrule
+Thm.~\ref{thm:height-upper} (a),(b) & \texttt{HelperD005\_1.lean} & \texttt{isProdInvolutions\_of\_fin\_pow\_two\_rank(\_char\_two)} \\
+Prop.~\ref{prop:covering-cut} & \texttt{HelperD005\_1.lean} & \texttt{hasse\_colorable\_of\_zeta\_isProdInvolutions} \\
+Thm.~\ref{thm:bottleneck} & \texttt{HelperD005\_1.lean} & \texttt{bottleneck\_outer\_product\_decomposition} \\
+Prop.~\ref{prop:eulerian} & \texttt{HelperD005\_1.lean} & \texttt{eulerian\_involution\_iff\_interval\_sum} \\
+Thm.~\ref{thm:char2-obstruction} & \texttt{HelperD005\_2.lean} & \texttt{uniqLineGraph\_colorable\_of\_isProdInvolutions\_char\_two} \\
+Thm.~\ref{thm:extremal-height} & \texttt{HelperD005\_2.lean} & \texttt{extremal\_involution\_width\_of\_height\_char\_(ne\_)two} \\
+Thm.~\ref{thm:bipartite-tight} & \texttt{HelperD005\_2.lean} & \texttt{bipartite\_hasse\_tight\_height\_involution\_width} \\
+Lem.~\ref{lem:trace-obstruction} & \texttt{HelperD005\_3.lean} & \texttt{commutator\_trace\_two\_path\_obstruction} \\
+Thm.~\ref{thm:finite-ring} & \texttt{HelperD005\_3.lean} & \texttt{involution\_width\_unbounded\_finite\_ring} \\
+Prop.~\ref{prop:peirce-collapse} & \texttt{candidate.lean} & \texttt{involution\_width\_le\_of\_algHom\_pi\_matrix} \\
+Thm.~\ref{thm:semiprimary-tfae} & \texttt{candidate.lean} & \texttt{semiprimary\_involution\_width\_tfae}, \texttt{finiteDim\_...} \\
+Thm.~\ref{thm:exact-width-4} & \texttt{candidate.lean} & \texttt{exact\_uniform\_involution\_width\_eq\_four(\_of\_...)} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between paper theorems and pure Mathlib~4 declarations.}
+\label{tab:lean-map}
+\end{table}
+
+We close with three natural open problems:
+\begin{problem}
+Determine the exact asymptotic growth rate of the involution width of $\zeta_{P_n}$ on the \emph{unsubdivided} shift posets $P_n$ (is it $\Theta(\log\log n)$?).
+\end{problem}
+\begin{problem}
+Does there exist a family of finite posets with bipartite Hasse graph ($\chi(\Hasse{P})=2$) having unbounded involution width over a field of characteristic~$2$?
+\end{problem}
+\begin{problem}
+For odd $n \ge 3$ and an infinite field $K$, is the exact uniform involution width of $\IAone{P}{M_n(K)}$ equal to $4$, $5$, or $6$?
+\end{problem}
+
+\subsection*{Declaration of Generative AI Assistance}
+This work was discovered, iteratively refined, and formally verified in Lean~4 using an automated AI-assisted mathematical discovery pipeline (\textsc{LeanCollider}) built on large language models and structured Lean~4 graph queries. All formal proofs were mechanically checked by the Lean~4 kernel, and the author takes full responsibility for the mathematical statements, literature attribution, and exposition in this manuscript.
+
+% ====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{BDHS2023}
+M.~H.~Bien, T.~H.~Dung, N.~T.~T.~Ha, and T.~N.~Son,
+\emph{Involution width of $\mathrm{GL}_n(D)$ over division rings},
+Linear Algebra Appl. \textbf{679} (2023), 1--22.
+
+\bibitem{dSP2018}
+C.~de~Seguins~Pazzis,
+\emph{Products of involutions in $\mathrm{GL}_n(\mathbb{F})$},
+J. Algebra (2018), \texttt{arXiv:1808.01579v1}.
+
+\bibitem{GHR1976}
+W.~H.~Gustafson, P.~R.~Halmos, and H.~Radjavi,
+\emph{Products of involutions},
+Linear Algebra Appl. \textbf{13} (1976), 157--162.
+
+\bibitem{HE1972}
+C.~C.~Harner and R.~C.~Entringer,
+\emph{Arc-colorings of digraphs},
+J. Combin. Theory Ser.~B \textbf{13} (1972), 219--225.
+
+\bibitem{HLZ2017}
+X.~Hou, Y.~Li, and M.~Zheng,
+\emph{Products of involutions in upper triangular matrix groups},
+Linear Algebra Appl. \textbf{532} (2017), 305--323.
+
+\bibitem{HLZ2019}
+X.~Hou, Y.~Li, and M.~Zheng,
+\emph{Corrigendum to ``Products of involutions in upper triangular matrix groups''},
+Linear Algebra Appl. (2019), \texttt{doi:10.1016/j.laa.2019.11.013}.
+
+\bibitem{Lam2001}
+T.~Y.~Lam,
+\emph{A First Course in Noncommutative Rings}, 2nd ed.,
+Graduate Texts in Mathematics, vol.~131, Springer, New York, 2001.
+
+\bibitem{Slowik2013}
+R.~S\l{}owik,
+\emph{Expressing infinite matrices as products of involutions},
+Linear Algebra Appl. \textbf{438} (2013), 399--404.
+
+\bibitem{TW2013}
+W.~T.~Trotter and R.~Wang,
+\emph{Incidence posets and cover graphs},
+Order (2013), \texttt{arXiv:1308.2471v1}.
+
+\end{thebibliography}
+
+\end{document}
