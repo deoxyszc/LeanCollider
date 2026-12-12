@@ -47,13 +47,13 @@ and a Noncommutative Dichotomy}
 \begin{document}
 
 \begin{abstract}
-We determine the involution width of unit-diagonal and $\pm 1$-diagonal elements in the incidence algebra $\IA{P}{R}$ of a finite poset $P$ over commutative and noncommutative unital rings $R$, contrasting sharply with the classical constant bounds ($4$ in characteristic $\neq 2$, $5$ in characteristic $2$) for totally ordered upper-triangular matrix groups. Our main results answer three complementary questions:
+We determine the involution width of unit-diagonal and $\pm 1$-diagonal elements in the incidence algebra $\IA{P}{R}$ of a finite poset $P$ over commutative and noncommutative unital rings $R$, contrasting with the classical constant bounds ($4$ in $\charac \neq 2$, $5$ in $\charac = 2$) for totally ordered upper-triangular matrix groups:
 \begin{enumerate}[label=(\arabic*)]
-  \item \emph{Exact extremal height functions in both characteristics.} For every height $h \ge 2$, the worst-case involution width over all finite posets of height at most $h$ is \emph{exactly} $1 + \lceil\log_2 h\rceil$ for elements with $U(x,x)^2 = 1$ over any field $K$ with $\charac K \neq 2$, and \emph{exactly} $\lceil\log_2 h\rceil$ for unit-diagonal elements over any nontrivial characteristic-$2$ ring without zero divisors. Both sharp bounds are attained simultaneously by the zeta function $\zeta_P$ of the same poset, yielding a uniform gap of $1$ between the two characteristics.
-  \item \emph{Bipartite Hasse graphs and bottleneck rank obstructions.} Although the covering-cut argument forces $k \ge 1 + \lceil\log_2 \chi(\Hasse{P})\rceil$ in characteristic $\neq 2$, bounding the chromatic number does not bound involution width: via a bottleneck outer-product rank bound and an explicit split-blowup subdivision poset, we show that for every field $K$ ($\charac K \neq 2$) and every $k \ge 1$, there exist finite posets $P$ with bipartite Hasse graph ($\chi(\Hasse{P}) = 2$) and height at most $2^k + 1$ whose zeta function $\zeta_P$ requires strictly more than $k$ (and at most $k+2$) involutions. In contrast, every $R$-Eulerian poset (including the Boolean lattices $B_n$ for $(2:R)\neq 0$, $n\ge 1$) has $\zeta_P$ of exact width $2$.
-  \item \emph{Noncommutative collapse and complete semiprimary classification.} Over any field $K$, a nontrivial finite-dimensional $K$-algebra $A$ (or any semiprimary $K$-algebra when $K$ is infinite) has uniformly bounded involution width across all finite posets $P$ if and only if $A$ is infinite and admits no ring homomorphism to a division ring, equivalently if and only if $A/J(A)$ has uniformly bounded width, equivalently if and only if every unit-diagonal element in $\IA{P}{A}$ is a product of at most $6$ involutions ($4$ when all matrix block sizes are even). For example, over $\mathbb{Q}$ involution width is unbounded across finite posets, whereas over $M_2(\mathbb{Q})$ four involutions suffice for every finite poset and three do not suffice. Every nontrivial finite unital associative ring has unbounded involution width.
+  \item \emph{Exact extremal height functions.} For every $h \ge 2$, the worst-case involution width over finite posets of height $\le h$ is \emph{exactly} $1 + \lceil\log_2 h\rceil$ for $U(x,x)^2=1$ over any field $K$ ($\charac K \neq 2$), and \emph{exactly} $\lceil\log_2 h\rceil$ for unit-diagonal elements over any nontrivial characteristic-$2$ domain. Both bounds are attained simultaneously by $\zeta_P$ on the same poset.
+  \item \emph{Bipartite Hasse graphs and bottleneck rank.} Although $k \ge 1 + \lceil\log_2 \chi(\Hasse{P})\rceil$ in $\charac \neq 2$, fixing $\chi(\Hasse{P}) = 2$ does not bound involution width: via a bottleneck outer-product rank bound and a split-blowup subdivision poset, for every field $K$ ($\charac K \neq 2$) and $k \ge 1$ there exists a finite poset $P$ with $\chi(\Hasse{P}) = 2$ and $\height(P) \le 2^k + 1$ whose $\zeta_P$ requires $> k$ (and $\le k+2$) involutions. In contrast, every $R$-Eulerian poset has $\zeta_P$ of width at most $2$, and the Boolean lattices $B_n$ ($n \ge 1$, $(2:R)\neq 0$) have exact width $2$.
+  \item \emph{Noncommutative collapse and semiprimary classification.} Over any field $K$, a nontrivial finite-dimensional $K$-algebra $A$ (or any semiprimary $K$-algebra over an infinite field $K$) has uniformly bounded involution width on $\IAone{P}{A}$ across all finite posets iff $A$ is infinite and admits no ring homomorphism to a division ring, iff $A/J(A)$ has uniformly bounded width, iff every element of $\IAone{P}{A}$ is a product of at most $6$ involutions ($4$ when all matrix block sizes are even). For instance, width is unbounded over $\mathbb{Q}$, whereas over $M_2(\mathbb{Q})$ four involutions always suffice and three do not. Every nontrivial finite unital ring has unbounded width.
 \end{enumerate}
-All main theorems have been machine-verified in Lean~4 using only standard Mathlib~4 (zero \texttt{sorry}, standard axioms only).
+All main theorems are machine-verified in Lean~4 using only standard Mathlib~4 (zero \texttt{sorry}, standard axioms only).
 \end{abstract}
 
 \maketitle
@@ -216,8 +216,16 @@ Whenever $u \lessdot_Q v$ and $s \neq t$, there exists $i$ with $s_i \neq t_i$, 
 Let $K$ be a field with $\charac K \neq 2$ and let $k \ge 1$. There exists a finite poset $P$ such that $\chi(\Hasse{P}) = 2$, $\height(P) \le 2^k + 1$, and $\zeta_P \in \IA{P}{K}$ is not a product of $k$ or fewer involutions (while factoring into $k+2$ involutions by Theorem~\ref{thm:height-upper}).
 \end{theorem}
 
-\begin{proof}[Proof sketch]
-Take $Q$ to be a finite poset with $\chi(\Hasse{Q}) > 2^{k-1}$ and $\height(Q) = 2^{k-1} + 1$ (specifically the Zykov poset $\mathrm{ZykovPoset}(2^{k-1})$ of Section~\ref{sec:char2}, or via~\cite{TW2013}). Choose $d$ large enough that $2^d / 2^{k-1} > 1 + 2kd$ (with a pigeonhole alignment across the covering edges). If $\zeta_P = A_0 \cdots A_{k-1}$ on $P = \mathrm{SplitBlowSub}(Q,d)$, each $u \in Q$ has a majority sign tuple $\sigma(u) \in \{1,-1\}^{k-1}$ attained on a subset $S_u \subseteq B$ of size $\ge 2^d / 2^{k-1}$. Since $\chi(\Hasse{Q}) > 2^{k-1}$, some covering edge $e = (u,v) \in E$ has $\sigma(u) = \sigma(v)$. Choosing $d$ so that $S_u \cap S_v$ is large (via pigeonhole over pairs of sign tuples) yields a common subset $T_0 \subseteq B$ with $|T_0| > 1 + 2kd$ on which all $A_i$ have constant diagonal signs across $\{u\}\times T_0$ and $\{v\}\times T_0$, contradicting Theorem~\ref{thm:bottleneck} and Lemma~\ref{lem:j-minus-i}.
+\begin{proof}
+Take $Q$ to be a finite poset with $\chi(\Hasse{Q}) > 2^{k-1}$ and $\height(Q) = 2^{k-1} + 1$ (specifically the Zykov poset $\mathrm{ZykovPoset}(2^{k-1})$ of Section~\ref{sec:char2}, or via~\cite{TW2013}), and let $E$ be its set of covering edges. Choose $d \ge 2$ large enough that
+\[
+  2^d \;>\; |E|\, 2^{k-1}\,(1 + 2kd).
+\]
+Set $P = \mathrm{SplitBlowSub}(Q,d)$, which satisfies $\chi(\Hasse{P}) = 2$ and $\height(P) \le 2\height(Q) - 1 = 2^k + 1$. Suppose for contradiction that $\zeta_P = A_0 \cdots A_{k-1}$ with $A_i^2 = 1$ in $\IA{P}{K}$. Since $\zeta_P(x,x) = 1$, at each vertex $x \in P$ the sign tuple $\sigma(x) := (A_0(x,x),\dots,A_{k-2}(x,x)) \in \{1,-1\}^{k-1}$ uniquely determines $A_{k-1}(x,x)$ as well.
+
+For each fixed label $t \in B = \{0,1\}^d$, the map $u \mapsto \sigma(u,t)$ colors $Q$ with at most $2^{k-1}$ colors. Because $\chi(\Hasse{Q}) > 2^{k-1}$, there exists a covering edge $e_t = (u_t, v_t) \in E$ and a common color $c_t \in \{1,-1\}^{k-1}$ such that $\sigma(u_t, t) = \sigma(v_t, t) = c_t$. As $t$ ranges over the $2^d$ elements of $B$, the pair $(e_t, c_t)$ takes at most $|E|\,2^{k-1}$ values. By the pigeonhole principle and our choice of $d$, there exist a fixed covering edge $e = (u,v) \in E$, a fixed sign tuple $c \in \{1,-1\}^{k-1}$, and a subset $T_0 \subseteq B$ with $|T_0| > 1 + 2kd$ such that $\sigma(u,t) = \sigma(v,t) = c$ (and hence $A_i((u,t),(u,t)) = A_i((v,t),(v,t))$ for all $0 \le i \le k-1$) for every $t \in T_0$.
+
+Applying Theorem~\ref{thm:bottleneck} to $X = \{u\}\times T_0$ and $Y = \{v\}\times T_0$---whose strict intermediate set is contained in $M_e$ of size $2d$---implies that the restricted matrix $M_{s,t} = \zeta_P((u,s),(v,t)) = 1 - \delta_{s,t}$ ($s,t \in T_0$) can be written as a sum of at most $2kd$ outer products, contradicting Lemma~\ref{lem:j-minus-i} since $|T_0| - 1 > 2kd$.
 \end{proof}
 
 In sharp contrast within the same class $\chi(\Hasse{P}) = 2$, any graded poset whose alternating rank sum vanishes in $R$ on every nontrivial interval satisfies $(D_\rho \zeta_P)^2 = 1$ (where $D_\rho = \diag((-1)^{\rho(x)})$), giving width $\le 2$:
@@ -324,8 +332,12 @@ For any infinite field $K$ and $n \ge 2$, $\IAone{P}{K}$ has unbounded involutio
 Let $D$ be a division ring with $\charac D \neq 2$. If $R_1, R_2, R_3 \in M_2(D)$ are involutions satisfying $R_1 R_2 R_3 = I_2$, then at least one of $R_1, R_2, R_3$ belongs to $\{I_2, -I_2\}$.
 \end{lemma}
 
-\begin{proof}[Proof idea]
-If none of $R_1, R_2, R_3$ is scalar, each $R_i$ has a $1$-dimensional $+1$-eigenspace and a $1$-dimensional $-1$-eigenspace over $D$ (using $\charac D \neq 2$). Since $R_1 R_2 = R_3$ is an involution, $R_1$ and $R_2$ conjugate into anti-commuting / dihedral normal form in $M_2(D)$, forcing $(R_1 R_2)^2 = I_2$ to fail unless two eigenspaces coincide---which forces $R_3 \in \{I_2, -I_2\}$.
+\begin{proof}
+Since $R_1, R_2, R_3$ are involutions with $R_1 R_2 = R_3$, we have
+\[
+  R_1 R_2 = R_3 = R_3^{-1} = (R_1 R_2)^{-1} = R_2^{-1} R_1^{-1} = R_2 R_1,
+\]
+so $R_1$ and $R_2$ commute. Assume $R_1 \notin \{I_2, -I_2\}$. Because $\charac D \neq 2$, the right $D$-vector space $V = D^2$ decomposes as $V = V_+ \oplus V_-$, where $V_\pm = \ker(R_1 \mp I_2) = \operatorname{im}(R_1 \pm I_2)$; since $R_1 \neq \pm I_2$, both $V_+$ and $V_-$ are $1$-dimensional $D$-subspaces. Because $R_2$ commutes with $R_1$, $R_2$ preserves both $V_+$ and $V_-$. On any $1$-dimensional right $D$-subspace $vD$, a right $D$-linear involution $R_2$ satisfies $R_2(v) = v\lambda$ with $\lambda^2 = 1$ in the division ring $D$, forcing $\lambda \in \{1,-1\}$ (since $(\lambda-1)(\lambda+1) = 0$ and $D$ has no zero divisors). Thus $R_2$ acts as $\varepsilon_+ \in \{1,-1\}$ on $V_+$ and as $\varepsilon_- \in \{1,-1\}$ on $V_-$. If $\varepsilon_+ = \varepsilon_-$, then $R_2 = \varepsilon_+ I_2 \in \{I_2, -I_2\}$; if $\varepsilon_+ = -\varepsilon_-$, then $R_2 = \varepsilon_+ R_1$, so $R_3 = R_1 R_2 = \varepsilon_+ I_2 \in \{I_2, -I_2\}$.
 \end{proof}
 
 \begin{theorem}[Exact uniform width $4$]\label{thm:exact-width-4}
@@ -337,8 +349,28 @@ Let $D$ be a division ring with $\charac D \neq 2$ and infinite center.
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[Proof idea]
-If $\zeta_P = A_1 A_2 A_3$ in $\IAone{P}{M_2(D)}$, then at every $x \in P$ the diagonal blocks satisfy $A_1(x,x) A_2(x,x) A_3(x,x) = I_2$, so by Lemma~\ref{lem:m2-rigidity} at least one index $j(x) \in \{1,2,3\}$ has $A_{j(x)}(x,x) = \varepsilon(x) I_2$ ($\varepsilon(x) \in \{1,-1\}$). Tracking the scalar index, sign, and non-scalar compatibility along covering edges $x \lessdot y$ produces a proper $12$-coloring of $\Hasse{P}$. Combining with Proposition~\ref{prop:peirce-collapse} and $\mathrm{ZykovPoset}(12)$ gives exact width~$4$.
+\begin{proof}
+For (a), suppose $\zeta_P = A_1 A_2 A_3$ with $A_1^2 = A_2^2 = A_3^2 = 1$ in $\IA{P}{M_2(D)}$. For each $x \in P$, the diagonal blocks are involutions satisfying $A_1(x,x) A_2(x,x) A_3(x,x) = I_2$, so by Lemma~\ref{lem:m2-rigidity} we may choose an index $j(x) \in \{1,2,3\}$ and a sign $\varepsilon(x) \in \{1,-1\}$ such that $A_{j(x)}(x,x) = \varepsilon(x) I_2$. Let $j^+(x) \equiv j(x)+1 \pmod{3}$ and $j^{++}(x) \equiv j(x)+2 \pmod{3}$ be the cyclic successors of $j(x)$ in $\{1,2,3\}$. For every unordered pair $\{X,-X\}$ ($X \in M_2(D)$), fix a single representative $\operatorname{rep}(\{X,-X\}) \in \{X,-X\}$, and define the $12$-coloring $c : P \to \{1,2,3\} \times \{1,-1\} \times \{0,1\}$ by
+\[
+  c(x) \;:=\; \bigl(j(x),\; \varepsilon(x),\; \mathbf{1}\bigl[A_{j^+(x)}(x,x) = \operatorname{rep}(\{A_{j^+(x)}(x,x),\, -A_{j^+(x)}(x,x)\})\bigr]\bigr).
+\]
+
+We verify that $c$ is a proper coloring of $\Hasse{P}$. Let $x \lessdot y$ be a covering edge and suppose $j(x) = j(y) = j$ and $\varepsilon(x) = \varepsilon(y) = \varepsilon$. Evaluating $A_j^2 = 1$ at $(x,y)$ gives
+\[
+  0 = A_j(x,x) A_j(x,y) + A_j(x,y) A_j(y,y) = 2\varepsilon A_j(x,y),
+\]
+whence $A_j(x,y) = 0$ because $\charac D \neq 2$. Write $B_x = A_{j^+}(x,x)$, $B_y = A_{j^+}(y,y)$, $C_x = A_{j^{++}}(x,x)$, $C_y = A_{j^{++}}(y,y)$, $U = A_{j^+}(x,y)$, and $V = A_{j^{++}}(x,y)$. Since $A_j(x,x) = A_j(y,y) = \varepsilon I_2$ is central and $B_x^2 = B_y^2 = I_2$, the diagonal relations $A_1 A_2 A_3 = I_2$ at $x$ and $y$ give $C_x = \varepsilon B_x$ and $C_y = \varepsilon B_y$. Evaluating $A_{j^+}^2 = 1$ and $A_{j^{++}}^2 = 1$ at $(x,y)$ yields
+\[
+  B_x U + U B_y = 0, \qquad
+  0 = C_x V + V C_y = B_x(\varepsilon V) + (\varepsilon V) B_y.
+\]
+Next, expanding $(A_1 A_2 A_3)(x,y) = \zeta_P(x,y) = I_2$ along the covering edge $x \lessdot y$ and substituting $A_j(x,y) = 0$, $C_x = \varepsilon B_x$, and $C_y = \varepsilon B_y$ in each of the three cyclic positions $j \in \{1,2,3\}$ produces either
+\[
+  B_x(\varepsilon V) + U B_y = I_2 \qquad\text{or}\qquad B_x U + (\varepsilon V) B_y = I_2.
+\]
+Set $W := \varepsilon V - U$ in the first case and $W := U - \varepsilon V$ in the second. From the two anticommutation identities above we immediately have $B_x W + W B_y = 0$, while substituting $U B_y = -B_x U$ (respectively $(\varepsilon V) B_y = -B_x(\varepsilon V)$) into the covering-edge equation gives $B_x W = I_2$. Left-multiplying by $B_x$ (using $B_x^2 = I_2$) yields $W = B_x$, and substituting back into $B_x W + W B_y = 0$ gives $I_2 + B_x B_y = 0$, hence $B_y = -B_x$. Since $B_x^2 = I_2$ and $\charac D \neq 2$, we have $B_y = -B_x \neq B_x$ while $\{B_y,-B_y\} = \{B_x,-B_x\}$, so the third color components of $c(x)$ and $c(y)$ differ. Thus $c(x) \neq c(y)$.
+
+Parts (b) and (c) follow immediately by combining (a) (pulled back along $\pi : A \to M_2(D)$) with $\mathrm{ZykovPoset}(12)$ and Proposition~\ref{prop:peirce-collapse}.
 \end{proof}
 
 % ====================================================================
