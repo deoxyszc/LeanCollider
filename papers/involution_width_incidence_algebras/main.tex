@@ -286,8 +286,31 @@ We now drop commutativity completely.
 Let $R$ be a unital ring, $M$ an abelian group, $\tau : R \to M$ a cyclic additive map ($\tau(ab) = \tau(ba)$), and $e \in R$ an idempotent ($e^2 = e$) with $\tau(e) \neq 0$. Let $P$ be a finite poset, let $U = \mathrm{constUpper}(e) \in \IAone{P}{R}$ (diagonal $1$, all strict upper entries equal to $e$), and suppose $U = A_1 \cdots A_k$ for involutions $A_i \in \IA{P}{R}$. If $x \lessdot y \lessdot z$ is a $2$-step covering path with unique intermediate $y$, then it is impossible that $(A_i(x,x), A_i(y,y), A_i(x,y)) = (A_i(y,y), A_i(z,z), A_i(y,z))$ for all $i = 1,\dots,k$.
 \end{lemma}
 
-\begin{proof}[Proof idea]
-If every factor $A_i$ has identical local triple $(d_i, d_i, a_i)$ on $(x,y)$ and $(y,z)$, then expanding $(A_1 \cdots A_k)(x,z)$ and using $d_i^2 = 1$, $d_i a_i + a_i d_i = 0$ on $(A_i^2)(x,y) = 0$, and cyclic invariance of $\tau$ forces $\tau(e) = \tau(e^2) = 2\,\tau(e)$ (with no division by $2$), hence $\tau(e) = 0$, contradiction.
+\begin{proof}
+Suppose for contradiction that for every $i = 1,\dots,k$, the factor $A_i$ has identical local data on $(x,y)$ and $(y,z)$: write $d_i := A_i(x,x) = A_i(y,y) = A_i(z,z)$, $X_i := A_i(x,y) = A_i(y,z)$, and $Y_i := A_i(x,z)$. Because $y$ is the unique strict intermediate element between $x$ and $z$, convolution on the $3$-element subposet $\{x < y < z\}$ coincides with multiplication in the truncated polynomial ring $R[t]/(t^3)$ (with $t$ central and $t^3 = 0$), under which each $A_i$ restricts to
+\[
+  F_i \;=\; d_i + X_i t + Y_i t^2 \;=\; (1 + a_i t + b_i t^2)\,d_i,
+  \qquad a_i := X_i d_i,\quad b_i := Y_i d_i,
+\]
+since $d_i^2 = 1$ (from $A_i^2 = 1$ at $x$), and the product $U = A_1 \cdots A_k$ restricts to $F_1 \cdots F_k = 1 + et + et^2$.
+
+On the group of elements of $R[t]/(t^3)$ of the form $F = (1 + at + bt^2)d$ with $d \in R^\times$, define $\Phi(F) := \tau(2b - a^2) \in M$. We verify that $\Phi$ is additive on products. For $F = (1 + at + bt^2)d$ and $G = (1 + ct + ht^2)d'$ ($d,d' \in R^\times$), conjugating across $d$ yields
+\[
+  FG \;=\; \bigl(1 + (a + \tilde c)t + (b + \tilde h + a\tilde c)t^2\bigr)(dd'),
+  \qquad \tilde c := dcd^{-1},\quad \tilde h := dhd^{-1}.
+\]
+By cyclic invariance of $\tau$, we have $\tau(\tilde h) = \tau(h)$, $\tau(\tilde c^2) = \tau(c^2)$, and $\tau(a\tilde c - \tilde c a) = 0$; therefore
+\begin{align*}
+  \Phi(FG)
+  &= \tau\bigl(2(b + \tilde h + a\tilde c) - (a + \tilde c)^2\bigr) \\
+  &= \tau(2b - a^2) + \tau(2\tilde h - \tilde c^2) + \tau(a\tilde c - \tilde c a)
+   = \Phi(F) + \Phi(G).
+\end{align*}
+Now for each involution $F_i = d_i + X_i t + Y_i t^2$, comparing coefficients of $t^0, t^1, t^2$ in $F_i^2 = 1$ gives $d_i^2 = 1$, $d_i X_i = -X_i d_i$, and $d_i Y_i + Y_i d_i = -X_i^2$. Hence $a_i^2 = X_i (d_i X_i) d_i = -X_i^2 d_i^2 = -X_i^2$, while cyclic invariance gives $\tau(2b_i) = \tau(Y_i d_i + d_i Y_i) = -\tau(X_i^2) = \tau(a_i^2)$, so $\Phi(F_i) = \tau(2b_i - a_i^2) = 0$. Summing over $i = 1,\dots,k$ yields
+\[
+  0 \;=\; \sum_{i=1}^k \Phi(F_i) \;=\; \Phi(1 + et + et^2) \;=\; \tau(2e - e^2) \;=\; \tau(e),
+\]
+contradicting $\tau(e) \neq 0$. Note that the argument never divides by $2$ and requires no torsion-freeness of $M$.
 \end{proof}
 
 \begin{theorem}[All nontrivial finite unital rings are unbounded]\label{thm:finite-ring}
@@ -295,7 +318,7 @@ For every nontrivial finite unital associative ring $R$ and every $k \in \mathbb
 \end{theorem}
 
 \begin{proof}
-Quotienting $R$ by a maximal two-sided ideal yields a finite simple ring, which by Wedderburn--Artin and Wedderburn's Little Theorem is isomorphic to $M_n(\mathbb{F}_q)$ for a finite field $\mathbb{F}_q$ and $n \ge 1$. Taking the matrix trace $\tau = \operatorname{tr}$ and rank-$1$ projection $e = E_{00}$ gives $\tau(e) = 1 \neq 0$ even when $\charac \mathbb{F}_q \mid n$ or $\charac \mathbb{F}_q = 2$. By Lemma~\ref{lem:trace-obstruction}, any $k$-involution factorization of $\mathrm{constUpper}(e)$ induces a proper $|M_n(\mathbb{F}_q)|^{3k}$-coloring of $\mathrm{uniqLineGraph}(P)$, contradicting $\chi(\Hasse{\mathrm{ZykovPoset}(N)}) = N+1$ for $N = 2^{|M_n(\mathbb{F}_q)|^{3k}}$.
+Quotienting $R$ by a maximal two-sided ideal yields a surjective ring homomorphism $q : R \to M_n(\mathbb{F}_q)$ onto a finite simple ring for some finite field $\mathbb{F}_q$ and $n \ge 1$ (by Wedderburn--Artin and Wedderburn's Little Theorem). Taking the matrix trace $\tau = \operatorname{tr}$ and rank-$1$ projection $e = E_{00}$ gives $\tau(e) = 1 \neq 0$ even when $\charac \mathbb{F}_q \mid n$ or $\charac \mathbb{F}_q = 2$. By Lemma~\ref{lem:trace-obstruction}, any $k$-involution factorization of $\mathrm{constUpper}(E_{00})$ in $\IA{P}{M_n(\mathbb{F}_q)}$ induces a proper $|M_n(\mathbb{F}_q)|^{3k}$-coloring of $\mathrm{uniqLineGraph}(P)$, which is impossible on $P = \mathrm{ZykovPoset}(N)$ for $N = 2^{|M_n(\mathbb{F}_q)|^{3k}}$ (whose Hasse chromatic number is $N+1$ and whose $2$-step covering paths all have unique intermediates). Finally, choose any preimage $r \in R$ with $q(r) = E_{00}$ and set $U = \mathrm{constUpper}(r) \in \IAone{P}{R}$: applying $q$ entrywise to any factorization of $U$ into at most $k$ involutions in $\IA{P}{R}$ would produce a factorization of $\mathrm{constUpper}(E_{00})$ into at most $k$ involutions in $\IA{P}{M_n(\mathbb{F}_q)}$, a contradiction.
 \end{proof}
 
 \subsection{Peirce-block Sylvester collapse and semiprimary classification}
