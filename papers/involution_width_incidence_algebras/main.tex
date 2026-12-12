@@ -287,7 +287,7 @@ Let $R$ be a unital ring, $M$ an abelian group, $\tau : R \to M$ a cyclic additi
 \end{lemma}
 
 \begin{proof}
-Suppose for contradiction that for every $i = 1,\dots,k$, the factor $A_i$ has identical local data on $(x,y)$ and $(y,z)$: write $d_i := A_i(x,x) = A_i(y,y) = A_i(z,z)$, $X_i := A_i(x,y) = A_i(y,z)$, and $Y_i := A_i(x,z)$. Because $y$ is the unique strict intermediate element between $x$ and $z$, convolution on the $3$-element subposet $\{x < y < z\}$ coincides with multiplication in the truncated polynomial ring $R[t]/(t^3)$ (with $t$ central and $t^3 = 0$), under which each $A_i$ restricts to
+Suppose for contradiction that for every $i = 1,\dots,k$, the factor $A_i$ has identical local data on $(x,y)$ and $(y,z)$: write $d_i := A_i(x,x) = A_i(y,y) = A_i(z,z)$, $X_i := A_i(x,y) = A_i(y,z)$, and $Y_i := A_i(x,z)$. Because $y$ is the unique strict intermediate element between $x$ and $z$, restriction to the interval $[x,z] = \{x,y,z\}$ respects convolution. Under the assumed equality of local data, each restricted factor lies in the upper triangular Toeplitz subalgebra, naturally isomorphic to $R[t]/(t^3)$ with $t$ central, under which each $A_i$ corresponds to
 \[
   F_i \;=\; d_i + X_i t + Y_i t^2 \;=\; (1 + a_i t + b_i t^2)\,d_i,
   \qquad a_i := X_i d_i,\quad b_i := Y_i d_i,
