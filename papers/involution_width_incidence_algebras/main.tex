@@ -327,8 +327,52 @@ Quotienting $R$ by a maximal two-sided ideal yields a surjective ring homomorphi
 Let $K$ be an infinite field, $n_1,\dots,n_r \ge 2$, and let $\Phi : \prod_{i=1}^r M_{n_i}(K) \to_K A$ be a unital $K$-algebra homomorphism into any $K$-algebra $A$. Then for every finite poset $P$ and every $U \in \IAone{P}{A}$, $U$ is a product of at most $6$ involutions in $\IA{P}{A}$ (and at most $4$ if every $n_i$ is even).
 \end{proposition}
 
-\begin{proof}[Proof sketch]
-Because $K$ is infinite, for each vertex $x \in P$ and each block $i$ we pick a determinant-$1$ diagonal matrix $\Lambda_{x,i} \in M_{n_i}(K)$ whose diagonal entries are pairwise distinct across all $(x,i)$ (for even $n_i$, in reciprocal pairs $(a,a^{-1})$). By~\cite[Proposition~3.7]{dSP2019} (and directly via coordinate-pair swaps for even $n_i$, or via an explicit characteristic-free $M_3(K)$ factorization as in our Lean proof), each $\Lambda_{x,i}$ factors into $3$ involutions ($2$ for even $n_i$), assembling into a diagonal element $\Lambda \in \IA{P}{A}$ of width $\le 3$ ($\le 2$). Decomposing $A$ into Peirce blocks via the images of the matrix-unit idempotents, the equation $(\Lambda U) T = T \Lambda$ reduces recursively on intervals $x < y$ to scalar equations $(\lambda_{x,i,a} - \lambda_{y,j,b})\, T_{xy}^{(i,a;j,b)} = \mathrm{RHS}$ with nonzero scalar differences, yielding $T \in \IAone{P}{A}$. Hence $U = \Lambda^{-1} (T \Lambda T^{-1})$ is a product of at most $6$ (resp.\ $4$) involutions.
+\begin{proof}
+We first construct diagonal matrices in $\prod_{i=1}^r M_{n_i}(K)$ with pairwise distinct spectra across the vertices $x \in P$ that factor into at most $3$ involutions ($2$ when every $n_i$ is even).
+
+For any nonzero $v \in K$, the $2 \times 2$ diagonal matrix $\diag(v, v^{-1})$ factors into two involutions in all characteristics:
+\[
+  \begin{pmatrix} 0 & v \\ v^{-1} & 0 \end{pmatrix}
+  \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}
+  \;=\; \begin{pmatrix} v & 0 \\ 0 & v^{-1} \end{pmatrix}.
+\]
+For any $a, b \in K^\times$ with $b \neq -1$ and $a \neq (ab)^{-1}$, set $c := (ab)^{-1}$, $x_0 := (b^{-1}-1)(a-c)^{-1}$, and $\delta := -(a + c^{-1})$; note that $c\delta = -(ac + 1) = -(b^{-1} + 1) \neq 0$, so $\delta \neq 0$. Consider the four $3 \times 3$ matrices over $K$:
+\[
+  C = \begin{pmatrix} x_0 & 0 & 1-x_0^2 \\ 0 & 1 & 0 \\ 1 & 0 & -x_0 \end{pmatrix}, \quad
+  S = \begin{pmatrix} x_0 - c^{-1} & 0 & x_0 + a \\ 0 & 1 & 0 \\ 1 & 0 & 1 \end{pmatrix},
+\]
+\[
+  J_1 = \begin{pmatrix} -1 & 0 & 0 \\ 0 & 0 & b \\ 0 & b^{-1} & 0 \end{pmatrix}, \qquad
+  J_2 = \begin{pmatrix} 1 & 0 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0 \end{pmatrix}.
+\]
+Direct entrywise multiplication verifies $C^2 = J_1^2 = J_2^2 = I_3$, $\det(S) = \delta \neq 0$ (hence $S$ is invertible with no division by $2$), and $(S J_1 S^{-1})(S J_2 S^{-1}) C = \diag(a, b, c)$. Thus $\diag(a, b, (ab)^{-1}) \in M_3(K)$ is a product of $3$ involutions in arbitrary characteristic (compare~\cite[Proposition~3.7]{dSP2019}).
+
+Now let $n_i \ge 2$ for each $i \in \{1,\dots,r\}$. Write $n_i = 2m_i$ if $n_i$ is even, and $n_i = 3 + 2m_i$ if $n_i$ is odd. Because $K$ is infinite, by induction on $|P|$ we may select for each $x \in P$ a triple $(a_x, b_x, v_x) \in (K^\times)^3$ satisfying $b_x \neq -1$ and $a_x \neq (a_x b_x)^{-1}$ such that the finite sets $S_x := \{a_x, b_x, (a_x b_x)^{-1}, v_x, v_x^{-1}\} \subset K$ are pairwise disjoint as $x$ ranges over $P$. Using block-diagonal combinations of the $2 \times 2$ and $3 \times 3$ factorizations above, for each $x \in P$ and each $i \in \{1,\dots,r\}$ we obtain a diagonal matrix $\Lambda_{x,i} = \diag(\lambda(x; i, 0), \dots, \lambda(x; i, n_i - 1)) \in M_{n_i}(K)$ whose entries all lie in $S_x$ and which is a product of $2$ involutions when $n_i$ is even and $3$ involutions when $n_i$ is odd. Applying $\Phi$ componentwise yields a diagonal element $D_0 \in \IA{P}{A}$ with $D_0(x,x) = \sum_{\alpha \in \iota} \lambda(x, \alpha)\, e_\alpha$, where $\iota := \{(i,p) \mid 1 \le i \le r,\; 0 \le p < n_i\}$ and $e_{i,p} := \Phi(E^{(i)}_{p,p}) \in A$ form a complete family of orthogonal idempotents ($\sum_{\alpha \in \iota} e_\alpha = 1$ and $e_\alpha e_\beta = \delta_{\alpha\beta} e_\alpha$). Moreover, $D_0$ is a product of $s$ involutions in $\IA{P}{A}$, where $s = 2$ if all $n_i$ are even and $s = 3$ otherwise.
+
+Since $S_x \cap S_y = \emptyset$ whenever $x \neq y$, we have $\lambda(x, \alpha) \neq \lambda(y, \beta)$ for all $x < y$ and all $\alpha, \beta \in \iota$. For any $x < y$ and any $R \in A$, the explicit Peirce-block sum
+\[
+  X \;:=\; \sum_{\alpha \in \iota} \sum_{\beta \in \iota} \bigl(\lambda(x,\alpha) - \lambda(y,\beta)\bigr)^{-1}\, e_\alpha R\, e_\beta
+\]
+satisfies
+\begin{align*}
+  D_0(x,x) X - X D_0(y,y)
+  &= \sum_{\alpha,\beta \in \iota} \frac{\lambda(x,\alpha) - \lambda(y,\beta)}{\lambda(x,\alpha) - \lambda(y,\beta)}\, e_\alpha R\, e_\beta \\
+  &= \Bigl(\sum_{\alpha \in \iota} e_\alpha\Bigr) R \Bigl(\sum_{\beta \in \iota} e_\beta\Bigr) = R.
+\end{align*}
+We now construct $T \in \IAone{P}{A}$ satisfying $D_0 U T = T D_0$ by recursion on the interval cardinality $|[x,y]|$. Set $T(x,x) := 1$ for all $x \in P$, and $T(x,y) := 0$ for $x \not\le y$. For $x < y$, assuming $T(z,y)$ has been defined for all $x < z \le y$ (each having $|[z,y]| < |[x,y]|$), put
+\[
+  R_{x,y} \;:=\; -\sum_{x < z \le y} D_0(x,x)\, U(x,z)\, T(z,y)
+\]
+and set $T(x,y) := \sum_{\alpha,\beta \in \iota} (\lambda(x,\alpha) - \lambda(y,\beta))^{-1}\, e_\alpha R_{x,y} e_\beta$. Then $D_0(x,x) T(x,y) - T(x,y) D_0(y,y) = R_{x,y}$, which rearranges (using $U(x,x) = 1$) to
+\begin{align*}
+  (D_0 U T)(x,y)
+  &= D_0(x,x) T(x,y) + \sum_{x < z \le y} D_0(x,x) U(x,z) T(z,y) \\
+  &= T(x,y) D_0(y,y) = (T D_0)(x,y).
+\end{align*} On the diagonal, $(D_0 U T)(x,x) = D_0(x,x) = (T D_0)(x,x)$, so $D_0 U T = T D_0$. Because $T \in \IAone{P}{A}$ has the form $T = 1 + N$ with $N$ strictly upper-triangular ($N^{|P|} = 0$), $T$ is invertible in $\IA{P}{A}$. Hence
+\[
+  U \;=\; D_0^{-1}\,(T D_0 T^{-1}).
+\]
+Since $D_0$ is a product of $s$ involutions, both $D_0^{-1}$ and the conjugate $T D_0 T^{-1}$ are products of $s$ involutions, so $U$ is a product of at most $2s \in \{4, 6\}$ involutions.
 \end{proof}
 
 \begin{theorem}[Complete classification for semiprimary and finite-dimensional algebras]\label{thm:semiprimary-tfae}
@@ -341,8 +385,19 @@ Let $K$ be an infinite field and $A$ a nontrivial semiprimary $K$-algebra (or le
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[Proof sketch]
-(iv)$\Rightarrow$(i)$\Rightarrow$(ii) are immediate. For (ii)$\Rightarrow$(iii), since $A$ is nontrivial and $J(A)$ is nilpotent, $1 \notin J(A)$ and hence $A/J(A)$ is nontrivial. If $A$ is finite, then the quotient $A/J(A)$ is a nontrivial finite ring, so Theorem~\ref{thm:finite-ring} gives unboundedness of $\IAone{P}{A/J(A)}$, contradicting (ii). If $\varphi : A \to D$ is a unital ring homomorphism to a division ring $D$, then $\varphi(J(A)) = 0$ (as $J(A)$ is nilpotent and $D$ has no nonzero nilpotent elements), so $\varphi$ factors through a unital ring homomorphism $A/J(A) \to D$; Theorem~\ref{thm:extremal-height} (extended to arbitrary division rings $D$) then gives unboundedness of $\IAone{P}{A/J(A)}$, again contradicting (ii). For (iii)$\Rightarrow$(iv), $A/J(A)$ is semisimple Artinian and hence by Wedderburn--Artin is a finite product $\prod_{i=1}^r M_{n_i}(D_i)$ of matrix rings over division rings; condition (iii) forces $n_i \ge 2$ for every $i$ and $K$ infinite (since $A$ is finite-dimensional over $K$ when $K$ is finite). Since $J(A)$ is nilpotent, classical characteristic-free idempotent and matrix-unit lifting (e.g.\ \cite{Lam2001}) produces a unital $K$-algebra homomorphism $\prod_{i=1}^r M_{n_i}(K) \to_K A$, and Proposition~\ref{prop:peirce-collapse} gives the uniform bound $6$.
+\begin{proof}
+The implication (iv)$\Rightarrow$(i) is immediate. For (i)$\Rightarrow$(ii), let $q : A \to A/J(A)$ be the canonical surjection; every $V \in \IAone{P}{A/J(A)}$ lifts entrywise to some $U \in \IAone{P}{A}$ (choose $U(x,x) = 1$ and any preimage $U(x,y) \in q^{-1}(V(x,y))$ for $x < y$), and applying $q$ entrywise preserves involutions and products, so any uniform bound on $\IAone{P}{A}$ transfers to $\IAone{P}{A/J(A)}$.
+
+For (ii)$\Rightarrow$(iii), note first that since $A$ is nontrivial and $J(A)$ is nilpotent, $1 \notin J(A)$ and hence $A/J(A)$ is nontrivial. If $A$ were finite, then $A/J(A)$ would be a nontrivial finite ring, so Theorem~\ref{thm:finite-ring} would contradict (ii). Suppose next that $\varphi : A \to D$ is a unital ring homomorphism to a division ring $D$. Every $x \in J(A)$ is nilpotent, so $\varphi(x)$ is nilpotent in $D$ and hence $\varphi(x) = 0$; therefore $\varphi$ factors through a unital ring homomorphism $\bar\varphi : A/J(A) \to D$. Let $C$ be a uniform upper bound for $\IAone{P}{A/J(A)}$ and consider $P = \mathrm{ZykovPoset}(2^C)$, which has $\chi(\Hasse{P}) = 2^C + 1$ and the unique-intermediate property on all $2$-step covering paths. Applying $\bar\varphi$ entrywise to a factorization of $\zeta_P \in \IAone{P}{A/J(A)}$ into at most $C$ involutions yields a factorization of $\zeta_P \in \IAone{P}{D}$ into $k \le C$ involutions. If $(2:D) = 0$, Theorem~\ref{thm:char2-obstruction} (since $D$ has no zero divisors) implies $\chi(\Hasse{P}) \le 2^k \le 2^C$, a contradiction. If $(2:D) \neq 0$, every $s \in D$ with $s^2 = 1$ satisfies $(s-1)(s+1)=0$ and hence $s \in \{1,-1\}$ (even when $D$ is noncommutative), so the covering-cut argument of Proposition~\ref{prop:covering-cut} applies verbatim over $D$ and gives $\chi(\Hasse{P}) \le 2^{k-1} < 2^C$, again a contradiction.
+
+For (iii)$\Rightarrow$(iv), observe first that $K$ must be infinite: in the semiprimary case this is assumed, while in the finite-dimensional case a finite field $K$ with $\dim_K A < \infty$ would force $A$ to be finite, contradicting (iii). Put $B := A/J(A)$. Since $A$ is semiprimary (or finite-dimensional, hence Artinian and semiprimary), $B$ is semisimple Artinian and $J(A)^m = 0$ for some $m \ge 1$. By the Wedderburn--Artin theorem, there is a ring isomorphism $\psi : B \xrightarrow{\sim} \prod_{i=1}^r M_{n_i}(D_i)$ for division rings $D_i$ and integers $n_i \ge 1$. If $n_i = 1$ for some $i$, composing $q : A \to B$ with $\psi$ and projection onto the $i$-th factor would give a unital ring homomorphism $A \to D_i$, contradicting (iii); thus $n_i \ge 2$ for all $i$.
+
+We lift the standard matrix units $\bar E^{(i)}_{p,q} := \psi^{-1}(E^{(i)}_{p,q}) \in B$ ($1 \le i \le r$, $0 \le p,q < n_i$) along the nilpotent-kernel surjection $q : A \to B$ (cf.~\cite{Lam2001}) to obtain a unital $K$-algebra homomorphism $\Phi : \prod_{i=1}^r M_{n_i}(K) \to_K A$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Complete orthogonal idempotents.} Any idempotent $\bar e \in B$ lifts to an idempotent $e \in A$: choosing $x \in A$ with $q(x) = \bar e$, we have $x(1-x) \in J(A)$, so expanding $1 = (x + (1-x))^{2m-1} = e + f$ where $e := \sum_{j=0}^{m-1} \binom{2m-1}{j} x^{2m-1-j}(1-x)^j$ yields $ef \in J(A)^m = 0$, hence $e^2 = e(1-f) = e$ and $q(e) = \bar e$ (in all characteristics). Iterating this lift in the corner rings $(1 - e_1 - \dots - e_t) A (1 - e_1 - \dots - e_t)$ lifts the complete orthogonal family $\{\bar E^{(i)}_{p,p}\}$ to a complete orthogonal family of idempotents $\{e^{(i)}_p\} \subset A$ with $\sum_{i,p} e^{(i)}_p = 1$.
+  \item \emph{Matrix units.} For each block $i$ and each $p \in \{0,\dots,n_i-1\}$, pick $a_p \in e^{(i)}_p A e^{(i)}_0$ and $b_p \in e^{(i)}_0 A e^{(i)}_p$ lifting $\bar E^{(i)}_{p,0}$ and $\bar E^{(i)}_{0,p}$ (taking $a_0 = b_0 = e^{(i)}_0$). Then $b_p a_p = e^{(i)}_0 + z_p$ with $z_p \in e^{(i)}_0 J(A) e^{(i)}_0$ nilpotent ($z_p^m = 0$), so $w_p := \sum_{t=0}^{m-1} (-1)^t z_p^t \in e^{(i)}_0 A e^{(i)}_0$ satisfies $w_p (b_p a_p) = e^{(i)}_0$. Setting $u^{(i)}_{p,0} := a_p$, $u^{(i)}_{0,p} := w_p b_p$, and $u^{(i)}_{p,q} := u^{(i)}_{p,0}\, u^{(i)}_{0,q}$ gives $u^{(i)}_{0,p} u^{(i)}_{p,0} = e^{(i)}_0$, so $u^{(i)}_{p,p} = a_p w_p b_p \in e^{(i)}_p A e^{(i)}_p$ is an idempotent lifting $\bar E^{(i)}_{p,p}$; hence $e^{(i)}_p - u^{(i)}_{p,p} \in J(A)$ is a nilpotent idempotent and therefore vanishes, giving $u^{(i)}_{p,p} = e^{(i)}_p$. Thus $u^{(i)}_{p,q} u^{(j)}_{s,t} = \delta_{ij}\delta_{qs}\, u^{(i)}_{p,t}$ and $\sum_{i,p} u^{(i)}_{p,p} = 1$.
+\end{enumerate}
+The $K$-linear map $\Phi\bigl((M^{(i)})_{i=1}^r\bigr) := \sum_{i=1}^r \sum_{p,q=0}^{n_i-1} M^{(i)}_{p,q}\, u^{(i)}_{p,q}$ is therefore a unital $K$-algebra homomorphism $\prod_{i=1}^r M_{n_i}(K) \to_K A$. Applying Proposition~\ref{prop:peirce-collapse} yields (iv).
 \end{proof}
 
 \begin{corollary}[Morita non-invariance and base-change collapse]\label{cor:morita}
