@@ -1,11 +1,12 @@
 \documentclass[11pt,reqno]{amsart}
 
-\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{enumitem}
 \usepackage{hyperref}
+\emergencystretch=1.5em
 
 \hypersetup{
   colorlinks=true,
@@ -163,7 +164,16 @@ In particular, the $S \times T$ submatrix of $A_0 \cdots A_{k-1}$ has rank at mo
 Set $P_j = A_0 \cdots A_{j-1}$ and $c_j = \prod_{i<j} s_i$. For each $x \in S, y \in T$:
 \begin{itemize}
   \item If $x \not\le y$, then by transitivity no $z$ satisfies $x \le z \le y$, so $P_{j+1}(x,y) = 0 = s_j P_j(x,y)$ and every intermediate term vanishes.
-  \item If $x < y$, expanding $(A_j^2)(x,y) = 0$ yields $2 s_j A_j(x,y) = -\sum_{m \in M} A_j(x,m) A_j(m,y)$, whence $A_j(x,y) = -\frac{s_j}{2}\sum_{m \in M} A_j(x,m) A_j(m,y)$. Substituting into $P_{j+1}(x,y) = c_j A_j(x,y) + s_j P_j(x,y) + \sum_{m \in M} P_j(x,m) A_j(m,y)$ gives
+  \item If $x < y$, expanding $(A_j^2)(x,y) = 0$ yields
+  \begin{align*}
+    2 s_j A_j(x,y) &= -\sum_{m \in M} A_j(x,m) A_j(m,y), \\
+    A_j(x,y) &= -\frac{s_j}{2}\sum_{m \in M} A_j(x,m) A_j(m,y).
+  \end{align*}
+  Substituting into
+  \[
+    P_{j+1}(x,y) = c_j A_j(x,y) + s_j P_j(x,y) + \sum_{m \in M} P_j(x,m) A_j(m,y)
+  \]
+  gives
   \[
     P_{j+1}(x,y) = s_j P_j(x,y) + \sum_{m \in M} \Bigl(P_j(x,m) - \frac{c_j s_j}{2} A_j(x,m)\Bigr) A_j(m,y).
   \]
@@ -187,7 +197,11 @@ Consider the linear map $\Phi : K^{T_0} \to K \times K^\iota$ sending $w$ to $\b
 Hence $\Phi$ is injective, so $|T_0| \le 1 + |\iota|$.
 \end{proof}
 
-To defeat $2$-colorability, we construct the \emph{split-blowup subdivision} $\mathrm{SplitBlowSub}(Q, d)$ of a finite poset $Q$ with parameter $d \ge 2$. Let $E = \{(u,v) \in Q^2 \mid u \lessdot_Q v\}$ and $B = \{0,1\}^d$. The vertex set is $(Q \times B) \sqcup (E \times \{0,\dots,d-1\} \times \{0,1\})$, with strict order:
+To defeat $2$-colorability, we construct the \emph{split-blowup subdivision} $\mathrm{SplitBlowSub}(Q, d)$ of a finite poset $Q$ with parameter $d \ge 2$. Let $E = \{(u,v) \in Q^2 \mid u \lessdot_Q v\}$ and $B = \{0,1\}^d$. The vertex set is
+\[
+  (Q \times B) \;\sqcup\; \bigl(E \times \{0,\dots,d-1\} \times \{0,1\}\bigr),
+\]
+equipped with the strict order:
 \begin{enumerate}[label=(\arabic*)]
   \item $(u,s) < (v,t)$ iff $(u <_Q v \text{ and } u \not\lessdot_Q v)$ or $(u \lessdot_Q v \text{ and } s \neq t)$;
   \item $(u,s) < (e, i, b)$ iff $u <_Q e_1$ or $(u = e_1 \text{ and } s_i = b)$;
@@ -334,7 +348,7 @@ Every theorem in Sections~\ref{sec:prelim}--\ref{sec:noncomm} has been formally 
 
 \begin{table}[h]
 \centering
-\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
 Paper Result & Lean Module & Declaration Name \\
@@ -352,7 +366,7 @@ Prop.~\ref{prop:peirce-collapse} & \texttt{candidate.lean} & \texttt{involution\
 Thm.~\ref{thm:semiprimary-tfae} & \texttt{candidate.lean} & \texttt{semiprimary\_involution\_width\_tfae}, \texttt{finiteDim\_...} \\
 Thm.~\ref{thm:exact-width-4} & \texttt{candidate.lean} & \texttt{exact\_uniform\_involution\_width\_eq\_four(\_of\_...)} \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \caption{Correspondence between paper theorems and pure Mathlib~4 declarations.}
 \label{tab:lean-map}
 \end{table}
