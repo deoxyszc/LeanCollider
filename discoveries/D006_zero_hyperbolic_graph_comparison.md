@@ -1,4 +1,6 @@
-# D-006 · `Tier A` — 零双曲空间的图比较：四点三叉树测试、连通块融合障碍与五类图的完整刻画
+# D-006 — 零双曲空间的图比较：四点三叉树测试、连通块融合障碍与五类图的完整刻画
+
+- **内部盲审**：v3 · D-006 · Tier A · 7.4/10 · 可扩展性 6.2/10（Medium）
 
 - **自然语言表述（中文）**：给有限非空连通简单图的每个顶点指定空间中的一点，允许重复。若总能把这些点重新放到欧氏空间，使每条边不变长、每对不相邻顶点的距离不变短，就称该空间满足这张图的比较条件。对所有零双曲伪度量空间（满足树的四点条件）都成立，等价于对它们的所有有限 ℓ₂ 乘积都成立，也等价于只在一个中心、三条单位枝的四点树上成立。恰好是不能通过连通块融合得到三叉图的图通过此测试，且它们恰好落在下列五类中。
 - **Informal Statement (English)**：Label the vertices of a finite nonempty connected simple graph by points, allowing repetitions. Graph comparison asks for a Euclidean configuration in which edges do not lengthen and nonedges do not shorten. Validity for every zero-hyperbolic pseudometric space is equivalent to validity for all finite ℓ₂ products of such spaces, to validity on the single four-point unit tripod, to exclusion of a connected-block tripod fusion minor, and to membership in the five families below.
@@ -6,9 +8,6 @@
 - **组合来源**：UltrametricTree × GeodesicConvex × GraphComparison/Alexandrov × Rectangle/Multi/Radial；历史抽卡 seed 1370520645，第 2 张，分支 b1。原运行中断后独立补全证明与复核。
 - **内核验证**：Lean 4.36.0 / Mathlib, clean build (15 helpers + entry) · `local-d006-861a88e57808`
 - **文献查重**：OpenAlex 三组同义词交集 3 条，最近者为 Lebedeva–Petrunin《Trees meet octahedron comparison》。另核查下列原文；未找到相同完整分类，不构成优先权保证。 · ["graph comparison,octahedron comparison,cycle comparison", "0-hyperbolic,metric tree,four-point condition", "tripod,Alexandrov,Reshetnyak majorization"]
-- **综合评分**：`8.3 / 10`（原创增量 `8.0` · 数学深度 `8.3` · 简洁普适 `8.8` · 尖锐复用 `8.4`）
-- **可扩展性**：High (7.7) · 研究定量稳定性：把四点条件放宽到 δ-双曲后，比较不等式需要多大的加性误差？先检验长圈是否迫使误差随顶点数增长。
-- **审稿评语**：原创增量在于单一测试空间、禁融合障碍与五类穷尽的等价，而非各个已知正例。深度来自含长诱导圈、含四圈和弦图的结构分解及一般 D 类的二维构造。判据覆盖全部有限非空连通简单图，且失败时有统一的四点反例；推广到其他空间类尚无保证。按 35% / 30% / 20% / 15% 加权得 8.31，形式化工程量不计分。
 
 ## 分类范围与先例对照
 

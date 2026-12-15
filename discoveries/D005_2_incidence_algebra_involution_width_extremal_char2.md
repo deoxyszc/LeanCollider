@@ -1,4 +1,4 @@
-# D-005.2 · `Tier S` — 关联代数对合宽度的特征 2 覆盖路径染色障碍、零误差精确极值高度函数与二分哈斯图紧高度界
+# D-005.2 — 关联代数对合宽度的特征 2 覆盖路径染色障碍、零误差精确极值高度函数与二分哈斯图紧高度界
 
 - **自然语言表述（中文）**：在有限偏序集 $P$ 的关联代数 $I(P, R)$（可看作只在满足 $x \le y$ 的位置非零的上三角矩阵代数）中，平方等于单位元的矩阵叫**对合**，把一个元素写成最少多少个对合的乘积就是它的**对合宽度**。在 [D-005.1](./D005_1_incidence_algebra_involution_width_bipartite_dichotomy.md) 给出任意含幺环上的高度上界之后，本工作彻底解决了特征 2 障碍、精确极值高度函数、一般交换环无界性与二分哈斯图紧高度界四大问题：
   1. **特征 2 唯一中间元覆盖路径染色障碍**：在特征 2（即 $1+1=0$）且无零因子的非平凡环 $R$ 上，对角符号全部退化为 $1$，但对合 $A = I + N$ 满足 $N^2 = 0$；由此可得乘积在覆盖边（相邻关系 $x \lessdot y$）上直接相加，且若两条相连覆盖边 $a \lessdot b \lessdot c$ 之间没有别的中间元，单个对合不能同时在两条边上非零。因此**只要目标矩阵 $U$ 在每条覆盖边上均非零（对 $\zeta_P$ 自动成立）**，其 $k$ 个对合的分解即诱导出“唯一中间元覆盖线图” `uniqLineGraph P` 的 $k$-染色；若全局满足唯一中间元性质，结合 Harner–Entringer (1972) 子集染色提升即得哈斯图色数 $\chi(H(P)) \le 2^k$。
@@ -28,11 +28,8 @@
 - **内核验证**：`Mathlib (v4.37.0-rc2)`，纯 Mathlib 增量构建（主源码 1354 行 + `HelperD005_1.lean` 2106 行），0 `sorry`，16 个核心声明全部通过传递公理审计，仅依赖 `[propext, Classical.choice, Quot.sound]`，含 4 个顶层非退化 `example`。
 - **文献查重**：
   - 查询词：`(incidence algebra OR poset incidence algebra) AND (product of involutions OR involution width OR involution factorization) AND (characteristic 2 OR extremal height OR Zykov poset OR unique intermediate OR bipartite Hasse)`
-  - OpenAlex 命中数：`0`（`HIGH_NOVELTY_SIGNAL`）
+  - OpenAlex 命中数：`0`
   - 最相关先例：
     1. R. Słowik (2013, *Linear Algebra Appl.* 438) & X. Hou, Y. Li, M. Zheng (2017, *Linear Algebra Appl.* 532, [doi:10.1016/j.laa.2017.07.001](https://doi.org/10.1016/j.laa.2017.07.001); 勘误 [doi:10.1016/j.laa.2019.11.013](https://doi.org/10.1016/j.laa.2019.11.013))：全序上三角阵对合分解常数界 4/5；本工作转向一般有限偏序集关联代数，证明高度 $h$ 的极值对合宽度在特征 2 反而严格比特征 $\ne 2$ 小 1（$\lceil\log_2 h\rceil$ vs $1+\lceil\log_2 h\rceil$）且零误差达紧。
-    2. C. C. Harner & R. C. Entringer (1972, *J. Combin. Theory Ser. B* 13, 219–225)：有向图 $n$-弧染色导出顶点色数 $\le 2^n$；本工作定理 1b 借用该子集提升引理，而核心代数-组合桥梁定理 1a（特征 2 下由 $(A-1)^2=0$ 与唯一中间元消去导出 `uniqLineGraph P` 的 $k$-染色）为全新原创论证。
-    3. W. T. Trotter & R. Wang (2013, [arXiv:1308.2471](https://arxiv.org/abs/1308.2471))：Theorem 2.7 已证明对任意 $g, r$ 存在高度恰为 $r$、覆盖图色数恰为 $r$ 且围长 $\ge g$ 的偏序集（取 $r=h, g>h+1$ 即可推出全部三项见证性质的存在性）；本工作中的 `ZykovPoset n` 仅作为自包含显式递归 Lean 见证，不计入存在性首创，核心原创归属集中在特征 2 平方零覆盖路径染色障碍、两种特征下的零误差精确极值高度公式及二分哈斯图紧高度界。
-- **综合评分**：单代 **`8.4 / 10`（`Tier A` 上沿**，原创 `8.0` · 深度 `8.0` · 简洁 `8.8` · 尖锐 `9.3`）；**`D-005 → D-005.2` 整线合并去重评 `8.6 / 10`（`Tier S`**：原创 `8.4` · 深度 `8.6` · 简洁 `8.6` · 尖锐 `9.2`；形式化 0 分权重）
-- **可扩展性**：`Medium (6.5 / 10)` — 两种特征下的精确极值高度函数、任意非平凡交换环无界性以及特征 $\ne 2$ 二分哈斯图紧高度界均已收口，后续仅剩原始未细分 Shift 族精确增长阶 $\Theta(\log\log n)$、特征 2 二分哈斯图无界性或非交换环等专项延伸。
-- **审稿评语**：经独立审核核对 Lean 签名与 Trotter–Wang (2013) 原文后，校准为 **`Tier S (8.5)`**。核心原创集中在特征 2 符号失效后的平方零覆盖路径染色障碍、同一偏序集上两种特征恰好差 1 的零误差精确极值高度公式（限定在对应可分解元素类），以及二分哈斯图上的紧 $\log_2 h + O(1)$ 高度界，具备首投 *Linear Algebra and its Applications* (LAA) 的完整研究论文水准。
+    2. C. C. Harner & R. C. Entringer (1972, *J. Combin. Theory Ser. B* 13, 219–225)：有向图 $n$-弧染色导出顶点色数 $\le 2^n$；本工作定理 1b 借用该子集提升引理，另有代数-组合桥梁定理 1a（特征 2 下由 $(A-1)^2=0$ 与唯一中间元消去导出 `uniqLineGraph P` 的 $k$-染色）。
+    3. W. T. Trotter & R. Wang (2013, [arXiv:1308.2471](https://arxiv.org/abs/1308.2471))：Theorem 2.7 已证明对任意 $g, r$ 存在高度恰为 $r$、覆盖图色数恰为 $r$ 且围长 $\ge g$ 的偏序集（取 $r=h, g>h+1$ 即可推出全部三项见证性质的存在性）；本工作中的 `ZykovPoset n` 仅作为自包含显式递归 Lean 见证。本文还讨论特征 2 平方零覆盖路径染色障碍、两种特征下的零误差精确极值高度公式及二分哈斯图紧高度界。
