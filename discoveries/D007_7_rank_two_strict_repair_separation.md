@@ -1,0 +1,11 @@
+# D-007.7 — 几乎对易 MASA 的原维秩二异基修复严格优于共同基修复
+
+- **父节点**：D-007.6
+- **自然语言表述（中文）**：对每个素数 q≥10⁸，设 χ 为标准加性特征，A₀((x,y,r),(u,v,s))=q⁻¹1_{y+v=xu}χ(ru−sx)，A=A₀⊗A₀，F((x,y),(u,v))=q⁻³χ(x·v−y·u)，其中 F 的 x,y,u,v 为三维向量。令 W=diag(A,F)，H=[I I; I −I]/√2，U=WH，B=(I+iW)/√2，C=BH。记 E_X 为 X 列基的秩一 MASA 压缩，d(X,Y)=max(‖E_I−E_X‖,‖E_U−E_Y‖)，范数为 HS→HS 算子范数。U、B、C 均为 2q⁶ 阶酉阵，且 0<‖[E_I,E_U]‖≤1/√q。对每个同阶酉阵 D，d(D,D)²>3/4+10⁻⁴；但 BᴴC=H，[E_B,E_C]=0，且 d(B,C)²≤1−(1−1/√q)²/4<3/4+10⁻⁴。H 在各二维坐标对上为平坦 Hadamard 块，修复不需扩维。
+- **Informal Statement (English)**：For each prime q≥10⁸, let χ be the standard additive character, A₀((x,y,r),(u,v,s))=q⁻¹1_{y+v=xu}χ(ru−sx), A=A₀⊗A₀, and F((x,y),(u,v))=q⁻³χ(x·v−y·u), with three-dimensional vectors in F. Set W=diag(A,F), H=[I I; I −I]/√2, U=WH, B=(I+iW)/√2, and C=BH. Write E_X for rank-one MASA pinching in the column basis of X and d(X,Y)=max(‖E_I−E_X‖,‖E_U−E_Y‖), using the operator norm induced by the Hilbert–Schmidt norm. Then U, B, and C are unitary of order 2q⁶ and 0<‖[E_I,E_U]‖≤1/√q. Every unitary D of that order satisfies d(D,D)²>3/4+10⁻⁴, whereas BᴴC=H, [E_B,E_C]=0, and d(B,C)²≤1−(1−1/√q)²/4<3/4+10⁻⁴. The relative basis change H consists of flat 2×2 Hadamard blocks; the repair stays in the original dimension.
+- **Lean 代码**：[D007_7_rank_two_strict_repair_separation](./D007_7_rank_two_strict_repair_separation/candidate.lean) — 0 sorry · rank_two_strict_repair_separation, HelperRankTwo.rank_two_strict_repair_separation
+- **组合来源**：D-007.6 的平坦行与稀疏列模长障碍，结合仿射酉阵张量平方、辛 Fourier 对合与秩二 Hadamard 和差通道。和通道利用中心化模平方混合，差通道利用 Re(A⊙conj F) 的绝对行列和 ≤1/q。
+- **内核验证**：Mathlib (v4.36.0) · `verify-result-8884be4bd0`
+- **文献查重**：验真 Artifact 查询：(maximal abelian subalgebra OR conditional expectation OR diagonal pinching) AND (almost commuting OR commuting repair OR Hilbert-Schmidt operator norm) AND (affine plane unitary OR complex Hadamard OR rank-two repair)。OpenAlex 命中 0，arXiv 未检（UNKNOWN），不能据此断言无先例。最近已核对的家族先例为 D-007.6 的显式同基间隙；D-007.3 的异基渐近分析针对未混合仿射酉族。He (2026) 全文未核（UNKNOWN）。 · ["maximal abelian subalgebra,conditional expectation,diagonal pinching", "almost commuting,commuting repair,Hilbert-Schmidt operator norm", "affine plane unitary,complex Hadamard,rank-two repair"]
+
+{'baseline': 'D-007.6 在 2q³ 维显式仿射–Fourier 混合族上证明所有共同基修复超过 3/4+10⁻⁴ 的平方误差门槛，没有构造低于门槛的异基修复。', 'delta': '在新的 2q⁶ 维显式混合族上，对同一输入同时证明共同基下界和严格低于该门槛的原维秩二异基对易修复。此分离不判定一般酉阵的最坏修复常数，也不主张该族异基上界最优。'}
