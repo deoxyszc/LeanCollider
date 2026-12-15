@@ -1,5 +1,7 @@
 # D-001 — 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据
 
+- **内部盲审**：v6 · D-001 · Tier B · 5.1/10 · 可扩展性 7.0/10（Medium）
+
 - **自然语言表述（中文）**：给定一张有限图，每个连通块最多有一个环（伪森林）。用它的补图构造右角 Coxeter 群的 Davis 复形。删去任意一个对应群元素的顶点及所有含它的单形后，原复形能一步步塌缩到剩下的部分，**当且仅当原图里偶数大小和奇数大小的独立集一样多**（空集也算）。
 - **Informal Statement (English)**：Take a finite graph in which each connected component has at most one cycle (a pseudoforest). In the Davis complex built from its complement, pick any vertex corresponding to a group element. The complex collapses onto what remains after deleting that vertex and all simplices containing it **if and only if** the original graph has equally many even- and odd-sized independent sets (counting the empty set).
 - **Lean 代码**：[D001_davis_complex_deletion_collapse.lean](./D001_davis_complex_deletion_collapse.lean) — `Discovery.davisComplex_collapsesTo_deletion_iff_eval_neg_one_eq_zero`
