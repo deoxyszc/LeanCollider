@@ -8,3 +8,4 @@
 
 | 编号（详情） | 成熟度 | 设计评分 | 迁移潜力 | 工具名称 | Lean 源码 |
 | :--- | :---: | :---: | :---: | :--- | :--- |
+| [T-001](./tools/T001_pullback_parallel_sum_cond_cov.md) | T1 | — | — | PullbackParallelSumCondCov | [源码](./tools/T001_pullback_parallel_sum_cond_cov/ToolCore.lean) |
