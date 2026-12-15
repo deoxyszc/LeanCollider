@@ -1,5 +1,7 @@
 # D-002 — 截断退化斯特林级数何时能给出概率权重
 
+- **内部盲审**：v6 · D-002 · Tier B · 5.5/10 · 可扩展性 6.5/10（Medium）
+
 - **自然语言表述（中文）**：从退化指数级数（带实参数 $\lambda$ 的指数级数变体）删去次数不超过 $r$ 的项，再取 $k \ge 1$ 次幂。所得系数能当作非退化的概率权重（全部非负，且至少两个严格为正），**当且仅当** $\lambda \le 0$，或 $\lambda = 1/m$ 且整数 $m \ge r+2$。$\lambda \le 0$ 时正系数出现在所有 $n \ge k(r+1)$；合法倒数情形的正系数恰在 $k(r+1) \le n \le km$，归一化后的均值正好可取 $(k(r+1), km)$ 内任意实数。$m = r+1$ 只剩一个正系数，$1 \le m \le r$ 时级数全为零。
 - **Informal Statement (English)**：Drop all terms of degree at most $r$ from the degenerate exponential series (an exponential series with a real parameter $\lambda$), and raise the remainder to a positive integer power $k$. Its coefficients can serve as nondegenerate probability weights—all nonnegative and at least two positive—**exactly when** $\lambda \le 0$ or $\lambda = 1/m$ for an integer $m \ge r+2$. For $\lambda \le 0$, the positive coefficients occur at all $n \ge k(r+1)$; for the admissible reciprocals they occur exactly at $k(r+1) \le n \le km$, and the possible means after weighting by positive powers of a variable and normalizing fill the open interval $(k(r+1), km)$. For $m = r+1$ only one coefficient is positive, and for $1 \le m \le r$ all coefficients vanish.
 - **Lean 代码**：[D002_truncated_deg_stirling_nonneg_weights.lean](./D002_truncated_deg_stirling_nonneg_weights.lean) — 主声明 `Discovery.truncatedDegStirlingSecondSeries_nondeg_nonneg_iff`；核心阻碍 `Discovery.exists_truncatedDegStirlingSecond_neg_of_pos_not_inv_nat`；有限支撑均值范围 `Discovery.truncatedDegStirlingSecond_meanDomain_eq_Ioo`

@@ -9,7 +9,7 @@
 | :--- | :---: | :---: | :---: | :--- | :--- |
 | [DEMO-001](./discoveries/001_kummer_real_root.md) | `DEMO` | `—` | `—` | 奇素数次实方根的纯代数存在性（格式示例） | [001_kummer_real_root.lean](./discoveries/001_kummer_real_root.lean) |
 | [D-001](./discoveries/D001_davis_complex_deletion_collapse.md) | — | — | — | 伪森林 Davis 复形顶点删除塌缩的独立集奇偶充要判据 | [D001_davis_complex_deletion_collapse.lean](./discoveries/D001_davis_complex_deletion_collapse.lean) |
-| [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | — | — | — | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
+| [D-002](./discoveries/D002_truncated_deg_stirling_nonneg_weights.md) | `Tier B` | `5.5` | `Medium (6.5)` | 截断退化斯特林级数何时能给出概率权重 | [D002_truncated_deg_stirling_nonneg_weights.lean](./discoveries/D002_truncated_deg_stirling_nonneg_weights.lean) |
 | [D-003](./discoveries/D003_poset_difference_integrability.md) | — | — | — | 偏序序多面体上坐标差奇异积分的精确可积判据 | [D003_poset_difference_integrability.lean](./discoveries/D003_poset_difference_integrability.lean) |
 | [D-003.1](./discoveries/D003_1_poset_selberg_beta_integrability.md) | — | — | — | 偏序序多面体上非齐次有符号 Selberg–Beta 积分的精确可积判据 | [D003_1_poset_selberg_beta_integrability/](./discoveries/D003_1_poset_selberg_beta_integrability/candidate.lean) |
 | [D-003.2](./discoveries/D003_2_poset_selberg_meromorphic_residues.md) | `Tier A` | `7.0` | `High (8.2)` | 偏序序多面体复参数 Selberg–Beta 积分的全局整函数正则化、商偏序留数分解与主壁无冗余性 | [D003_2_poset_selberg_meromorphic_residues/](./discoveries/D003_2_poset_selberg_meromorphic_residues/candidate.lean) |
