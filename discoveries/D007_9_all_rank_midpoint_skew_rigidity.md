@@ -1,0 +1,11 @@
+# D-007.9 — 任意块秩近最优对易 MASA 修复的定量中点刚性
+
+- **父节点**：D-007.8
+- **自然语言表述（中文）**：存在绝对常数 A>0，使下列结论对任意正整数 n、任意 n 阶复酉阵 U、D、G 及 0<t≤1/1000 成立。记 M=(|Uᵢⱼ|²)，J 为全一矩阵，E_X 为 X 的列基定义的秩一 MASA 压缩。若 ‖M−J/n‖₂→₂≤t⁵，每列 ∑ᵢ|Uᵢⱼ|≤√n·t⁵，E_D 与 E_G 对易，且 max(‖E_I−E_D‖,‖E_U−E_G‖)²≤3/4+t（压缩之差的范数为 Hilbert–Schmidt 诱导算子范数），则存在单项酉阵 P、Q。令 K=DᴴG、V=PᴴUQKᴴ，有 ‖D−(P+UQKᴴ)/√2‖_F²+‖V+Vᴴ‖_F²≤Ant，其中 ᴴ 表示共轭转置，Frobenius 范数不归一化。
+- **Informal Statement (English)**：There is an absolute constant A>0 with the following property for every positive integer n, all n-by-n complex unitaries U, D, G, and every 0<t≤1/1000. Set M=(|Uᵢⱼ|²), let J be the all-ones matrix, and write E_X for rank-one MASA pinching in the column basis of X. Suppose ‖M−J/n‖₂→₂≤t⁵, every column of U has ℓ¹ norm at most √n·t⁵, E_D and E_G commute, and max(‖E_I−E_D‖,‖E_U−E_G‖)²≤3/4+t, using Hilbert–Schmidt induced operator norms for the differences of pinchings. Then there are monomial unitaries P and Q such that, for K=DᴴG and V=PᴴUQKᴴ, one has ‖D−(P+UQKᴴ)/√2‖_F²+‖V+Vᴴ‖_F²≤Ant. Here ᴴ denotes conjugate transpose and the Frobenius norm is unnormalized.
+- **Lean 代码**：[D007_9_all_rank_midpoint_skew_rigidity](./D007_9_all_rank_midpoint_skew_rigidity/candidate.lean) — 0 sorry · all_rank_midpoint_skew_rigidity
+- **组合来源**：由 D-007.8 的平坦块双区间估计与秩二扭转中点出发，把两端的重项截断提升为全空间残差控制，再以行列重质量补全单项匹配；最后由酉性控制扭转后的反厄米缺陷。
+- **内核验证**：Mathlib (v4.36.0) · `verify-result-7e7db152b0`
+- **文献查重**：验真报告检索词组：commuting,MASA,pinching,midpoint,rigidity；complex Hadamard,skew-Hermitian,factorization,almost commuting；sparse,unistochastic,expander,Hilbert-Schmidt,conditional expectation。OpenAlex 宽泛检索命中 56,064 条；arXiv 未检（UNKNOWN）。最近已核对的直接先例为父代 D-007.8 的双稀疏族尖锐常数与显式秩二修复。报告中最相关的外部命中《Almost commuting matrices with respect to normalized Hilbert-Schmidt norm》（arXiv:1002.3082）处理归一化 HS 范数下矩阵的近对易修复，不是此处 HS 诱导算子范数下固定对易 MASA 修复对的必要结构。外部是否有同定理仍为 UNKNOWN。 · ["commuting,MASA,pinching,midpoint,rigidity", "complex Hadamard,skew-Hermitian,factorization,almost commuting", "sparse,unistochastic,expander,Hilbert-Schmidt,conditional expectation"]
+
+{'baseline': 'D-007.8 确定显式双稀疏族的全秩渐近最优值并构造秩二达界对，但不约束任一近达界对的形状。', 'delta': '对所有满足定量混合和稀疏条件的输入，任意块秩的近最优对易对均须在单项对齐后满足扭转中点与反厄米刚性，平方缺陷总和为 O(nt)。这是必要结构定理，不是无条件修复构造，也不判定一般酉阵的全局最坏修复常数。'}
