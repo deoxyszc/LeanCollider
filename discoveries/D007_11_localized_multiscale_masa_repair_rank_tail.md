@@ -1,0 +1,11 @@
+# D-007.11 — 近最优对易 MASA 修复的低秩维数分布界
+
+- **父节点**：D-007.10
+- **自然语言表述（中文）**：存在绝对常数 A>0。设 U,D,G 为同一非空有限指标集上的复酉矩阵，n 为维数，0<t≤1/1000，M_{ij}=|U_{ij}|²，J_{ij}=1/n。假定 ‖M−J‖₂→₂≤t⁵，每列 ℓ¹ 范数 ≤√n t⁵，D 与 G 的秩一 MASA 压缩对易，且双边修复距离平方 ≤3/4+t。对任意整数 m≥2、R≥1，以及使 U 每列在每种颜色上的平方质量恰为 1/m 的行染色 c，若 δ≥0 且对所有 c(i)<c(k) 及所有 j 都有 (∑ₗ|U_{il}|)|U_{kj}|≤δ，令 s 为 K=DᴴG 中支撑大小至多 R 的行所占比例，则 s(s−R/m)≤At+2sRδ+t⁵s(1−s)，并且 s≤R/m+2Rδ+t⁵+√(At)。不限制其余块的秩。
+- **Informal Statement (English)**：There is an absolute constant A>0. Let U,D,G be complex unitary matrices on a common nonempty finite index set of size n, let 0<t≤1/1000, and set M_{ij}=|U_{ij}|² and J_{ij}=1/n. Assume ‖M−J‖₂→₂≤t⁵, every column of U has ℓ¹ norm at most √n t⁵, the rank-one MASA pinchings for D and G commute, and the squared bilateral repair distance is at most 3/4+t. For any integers m≥2 and R≥1, let c be a row coloring giving each color exactly 1/m of every column's squared mass. Suppose δ≥0 and (∑ₗ|U_{il}|)|U_{kj}|≤δ whenever c(i)<c(k), for every j. If s is the fraction of rows of K=DᴴG with support size at most R, then s(s−R/m)≤At+2sRδ+t⁵s(1−s) and s≤R/m+2Rδ+t⁵+√(At). The ranks of the remaining blocks are unrestricted.
+- **Lean 代码**：[D007_11_localized_multiscale_masa_repair_rank_tail](./D007_11_localized_multiscale_masa_repair_rank_tail/candidate.lean) — 0 sorry · localized_multiscale_skew_bound, multiscale_repair_rank_tail, multiscale_repair_rank_tail_explicit
+- **组合来源**：复用父代中点斜 Hermitian 刚性和多尺度均衡染色配对；由对易压缩的平坦块结构自动提取阈值支撑的等势行列集，再以局部 Parseval 和中心化扩张混合控制局部能量。
+- **内核验证**：Mathlib (v4.36.0) · `verify-result-2c4a90f172`
+- **文献查重**：验真报告 verify-result-2c4a90f172 检索：(commuting MASA bilateral repair OR maximal abelian subalgebra conditional expectation) AND (centered expander mixing lemma OR unistochastic flat Hadamard block Parseval) AND (multiscale skew rigidity OR block rank distribution)。OpenAlex 0 命中；arXiv 未查（UNKNOWN）；最接近的已核对先例是父代 D-007.10，外部最近先例未确认。 · ["commuting MASA bilateral repair,maximal abelian subalgebra conditional expectation", "centered expander mixing lemma,unistochastic flat Hadamard block Parseval", "multiscale skew rigidity,block rank distribution"]
+
+D-007.10 要求所有行列支撑至多 R，给 1−R/m≤At+2Rδ。本轮原样保留修复假设，对任意 R 限制小块的维数占比，即便其余块超过 R；s=1 时中心化混合罚项恰为零并恢复原式。公开局部桥不要求列稀疏、修复距离或对易，但明确要求给定等势支撑隔离。
